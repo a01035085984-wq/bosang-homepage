@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>격락손해 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 손해사정 사무실의 실무 도구. 차분하고 정확하게, 큰 글씨.
+   IDEA: 별지 제82호 '사고·교환·수리 등 이력' 점검표를 그대로 손으로 체크하는 느낌.
+   PICTURE: 계산 결과(감가액)를 큰 숫자로, 바로 아래 산식 단계.
+   COLOUR/TYPE: 흰 바탕, 검정, 점검표의 빨간 X·W 표식색. Noto Sans KR.
+   LAYOUT: 한 줄 기둥, 휴대폰 우선. 결과는 화면 위쪽에 고정되듯 크게. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5f5f5f,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d4001f,#ff4d5e);--soft:light-dark(#f5f5f3,#1b1b1b);--warn:light-dark(#fff4d6,#3a300f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+header{border-top:6px solid var(--ink);padding-top:14px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;font-size:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}
+.tabs button{font:inherit;font-weight:700;min-height:52px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;cursor:pointer;line-height:1.25;padding:6px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.panel[hidden]{display:none}
+label.f{display:block;margin:14px 0 4px;font-weight:700}
+.hint{font-size:14px;color:var(--mute);font-weight:400}
+input,select{font:inherit;font-size:17px;width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}.unit input{padding-right:54px;text-align:right}
+.result{margin:22px 0 10px;padding:18px;border:2px solid var(--ink);border-radius:12px}
+.result .k{font-size:15px;color:var(--mute);font-weight:700}
+.result .big{font-size:clamp(36px,10vw,56px);font-weight:900;line-height:1.1;color:var(--red);white-space:nowrap}
+.result .msg{font-weight:700;font-size:19px}
+.steps{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.steps li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.warn{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+h2{font-size:21px;margin:28px 0 4px;border-top:2px solid var(--ink);padding-top:10px}
+.grp{margin:16px 0 4px;font-weight:900;font-size:16px}
+.grp small{font-weight:400;color:var(--mute)}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.part .nm{font-size:16px;line-height:1.3}.part .nm i{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;font-weight:700;min-width:52px;min-height:44px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button.on.x,.seg button.on.w{background:var(--red);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.contact{margin-top:26px;padding:16px;background:var(--soft);border-radius:12px;font-size:15px}
+.contact strong{font-size:17px}
+.contact .tel{font-size:22px;font-weight:900;white-space:nowrap}
+footer{margin-top:18px;font-size:13px;color:var(--mute)}
+@media(max-width:420px){.row2{grid-template-columns:1fr}.seg button{min-width:46px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>자동차 격락손해 계산기</h1>
+<p class="sub">수리한 차의 값이 얼마나 떨어졌는지 두 가지 방식으로 어림해 봅니다. <span class="tag">시험판</span></p>
+</header>
+
+<div class="tabs" role="tablist">
+<button role="tab" id="t1" aria-selected="true" aria-controls="p1">① 보험약관 기준<br><span class="hint">시세하락손해</span></button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2">② 제22조 기준<br><span class="hint">수리이력 감가</span></button>
+</div>
+
+<section class="panel" id="p1" role="tabpanel">
+<div class="row2">
+<div><label class="f" for="a_reg">출고일(최초등록일)</label><input type="date" id="a_reg" value="2024-03-15"></div>
+<div><label class="f" for="a_acc">사고일</label><input type="date" id="a_acc" value="2025-06-20"></div>
+</div>
+<label class="f" for="a_val">사고 직전 차량가액 <span class="hint">보험개발원 차량기준가액 등</span></label>
+<div class="unit"><input id="a_val" inputmode="numeric" value="30,000,000"><span>원</span></div>
+<label class="f" for="a_rep">수리비 <span class="hint">부가세 포함 실제 수리비</span></label>
+<div class="unit"><input id="a_rep" inputmode="numeric" value="8,000,000"><span>원</span></div>
+
+<div class="result" aria-live="polite" id="a_out"></div>
+<p class="hint">기준: 자동차보험 표준약관 대물배상 지급기준 '자동차 시세하락 손해'. 출고 5년 이하 차량으로 수리비가 사고 직전 차량가액의 20%를 넘을 때, 출고 후 1년 이하 수리비의 20%, 1~2년 15%, 2~5년 10%를 지급합니다. 위 숫자는 예시입니다.</p>
+</section>
+
+<section class="panel" id="p2" role="tabpanel" hidden>
+<div class="row2">
+<div><label class="f" for="b_type">차종</label>
+<select id="b_type"><option value="0">승용</option><option value="1">승합·화물</option><option value="2">특수</option><option value="3">이륜</option></select></div>
+<div><label class="f" for="b_org">원산지</label>
+<select id="b_org"><option value="0">국산</option><option value="1">수입</option></select></div>
+</div>
+<label class="f" for="b_grade">차량 등급 <span class="hint">기준서 제7조, 규모·출고가격으로 정함</span></label>
+<select id="b_grade"><option value="tc">특C</option><option value="tb">특B</option><option value="ta">특A</option><option value="g1" selected>Ⅰ</option><option value="g2">Ⅱ</option><option value="g3">Ⅲ</option><option value="g4">Ⅳ</option></select>
+<label class="f" for="b_val">사고 직전 차량가격 <span class="hint">기준서의 보정가격</span></label>
+<div class="unit"><input id="b_val" inputmode="numeric" value="5,102"><span>만원</span></div>
+
+<div class="result" aria-live="polite" id="b_out"></div>
+
+<h2>수리한 부위 표시</h2>
+<p class="hint" style="margin:0">교환은 X, 판금·용접은 W. 좌·우가 있는 부위는 따로 표시합니다.</p>
+<div id="parts"></div>
+<div class="btns"><button class="btn" id="b_demo">실제 사례 불러오기</button><button class="btn" id="b_clear">부위 모두 지우기</button></div>
+<p class="hint">실제 사례: 트렁크리드 교환, 리어 사이드멤버 좌·우·트렁크플로어·리어패널 판금, 국산 Ⅰ등급 승용, 사고 직전 5,102만원 → 감가 444만원.</p>
+</section>
+
+<div class="contact">
+<strong>참고용 계산입니다.</strong> 실제 격락손해는 차량 상태, 시세, 판례, 약관 개정에 따라 달라집니다. 정확한 산정은 손해사정사와 상담하세요.<br>
+하나로종합손해사정법인 <span class="tel">010-3508-5984</span><br>
+<a href="tel:01035085984">전화 걸기</a>
+</div>
+<footer>근거: 자동차보험 표준약관(대물배상 지급기준), (사)한국자동차진단보증협회 「가격조사·산정기준서」 제22조. 1점 = 1만원, 소수점 이하 올림.</footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=s=>Number(String(s).replace(/[^0-9.]/g,''))||0;
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const fmt=el=>{const v=num(el.value);el.value=v?v.toLocaleString('ko-KR'):''};
+
+/* 탭 */
+const tabs=[[$('t1'),$('p1')],[$('t2'),$('p2')]];
+tabs.forEach(([t,p])=>t.addEventListener('click',()=>{tabs.forEach(([a,b])=>{a.setAttribute('aria-selected',a===t);b.hidden=a!==t})}));
+
+/* ① 약관 */
+function calcA(){
+  const r=new Date($('a_reg').value),a=new Date($('a_acc').value),v=num($('a_val').value),c=num($('a_rep').value),o=$('a_out');
+  if(isNaN(r)||isNaN(a)||!v||!c){o.innerHTML='<div class="msg">날짜와 금액을 넣어 주세요.</div>';return}
+  if(a<r){o.innerHTML='<div class="msg">사고일이 출고일보다 빠릅니다.</div>';return}
+  const add=(d,y)=>{const x=new Date(d);x.setFullYear(x.getFullYear()+y);return x};
+  let rate=0,per='';
+  if(a<=add(r,1)){rate=.20;per='1년 이하'}else if(a<=add(r,2)){rate=.15;per='1년 초과 2년 이하'}else if(a<=add(r,5)){rate=.10;per='2년 초과 5년 이하'}else per='5년 초과';
+  const ratio=c/v, ok=rate>0&&ratio>.2;
+  const steps=`<ul class="steps"><li>경과기간<b>${per}</b></li><li>수리비 ÷ 차량가액<b>${(ratio*100).toFixed(1)}%</b></li><li>지급 조건(20% 초과)<b>${ratio>.2?'충족':'미충족'}</b></li><li>지급비율<b>${rate?rate*100+'%':'-'}</b></li></ul>`;
+  o.innerHTML=ok?`<div class="k">약관상 시세하락 손해</div><div class="big">${won(c*rate)}원</div>${steps}`
+    :`<div class="k">약관상 시세하락 손해</div><div class="msg">지급 대상이 아닙니다.</div><p class="hint">${rate?'수리비가 차량가액의 20%를 넘지 않습니다.':'출고 후 5년이 지난 차량입니다.'} 다만 소송에서는 약관과 별도로 격락손해가 인정될 수 있습니다.</p>${steps}`;
+}
+['a_reg','a_acc','a_val','a_rep'].forEach(i=>$(i).addEventListener('input',calcA));
+['a_val','a_rep'].forEach(i=>$(i).addEventListener('blur',e=>{fmt(e.target);calcA()}));
+
+/* ② 제22조 */
+// 부위: [이름, 랭크, 좌우여부]
+const P=[['후드','1',0],['프런트펜더','1',1],['프런트 도어','1',1],['리어 도어','1',1],['트렁크리드','1',0],['라디에이터서포트(볼트체결)','1',0],
+['쿼터패널(리어펜더)','2',1],['루프패널','2',0],['사이드실패널','2',1],
+['프런트패널','A',0],['크로스멤버','A',0],['인사이드패널','A',1],['트렁크플로어','A',0],['리어패널','A',0],
+['프런트 사이드멤버','B',1],['리어 사이드멤버','B',1],['프런트 휠하우스','B',1],['리어 휠하우스','B',1],['A필러','B',1],['B필러','B',1],['C필러','B',1],['패키지트레이','B',0],
+['대쉬패널','C',0],['플로어패널','C',0]];
+// 감가계수(승용, 국산/수입) — 2026년 3/4분기 기준서 원표 기준 (특C·Ⅰ·Ⅱ)
+const TC=[[140,80,110,102,96,66,176,186,116,164,96,126,188,102,170,146,176,150,152,146,140,110,170,152],[280,160,220,202,190,130,352,370,232,328,190,250,376,202,340,292,352,298,304,292,280,220,340,304]];
+const G1=[[100,50,76,68,64,38,130,138,80,120,64,88,140,68,126,106,130,108,110,106,100,76,126,110],[200,100,150,136,126,76,260,276,160,240,126,176,280,136,250,210,260,216,220,210,200,150,250,220]];
+const G2=[[80,40,60,54,50,30,104,110,64,96,50,70,112,54,100,84,104,86,88,84,80,60,100,88],[160,80,120,108,100,60,208,220,128,192,100,140,224,108,200,168,208,172,176,168,160,120,200,176]];
+const COEF={tc:TC,g1:G1,g2:G2,
+  tb:[TC[0].map(x=>x-10),TC[1].map(x=>x-20)],
+  ta:[TC[0].map(x=>x-20),TC[1].map(x=>x-40)]};
+const UNSURE={tb:'특B 계수는 특C에서 일정하게 뺀 값입니다. 원표와 대조 중입니다.',ta:'특A 계수는 특C에서 일정하게 뺀 값입니다. 원표와 대조 중입니다.'};
+const RANKS=['1','2','A','B','C'];
+const RK=[[1.0,1.4,1.6,1.8,2.0],[0.8,1,1.4,1.6,1.8],[0.6,0.8,1,1.4,1.6],[0.5,0.6,0.8,1,1.4]];
+const SLT=[4.8,6.8,6.8,4.8];
+const GRP={'1':'외판 1랭크','2':'외판 2랭크','A':'주요골격 A랭크','B':'주요골격 B랭크','C':'주요골격 C랭크'};
+
+// 상태: key = idx|side, 값 '', 'X', 'W'
+let st={};
+const rows=[];P.forEach((p,i)=>{(p[2]?['좌','우']:['']).forEach(s=>rows.push({i,s,key:i+'|'+s}))});
+let html='',last='';
+rows.forEach(r=>{const p=P[r.i];if(p[1]!==last){last=p[1];html+=`<div class="grp">${GRP[p[1]]}</div>`}
+  html+=`<div class="part"><div class="nm">${p[0]}${r.s?' ('+r.s+')':''}</div><div class="seg" data-k="${r.key}"><button data-v="" class="on">없음</button><button data-v="X" class="x">교환</button><button data-v="W" class="w">판금</button></div></div>`});
+$('parts').innerHTML=html;
+$('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const seg=b.parentElement;st[seg.dataset.k]=b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calcB()});
+function setPart(k,v){st[k]=v;const seg=document.querySelector(`.seg[data-k="${k}"]`);seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
+
+function calcB(){
+  const o=$('b_out'),g=$('b_grade').value,org=+$('b_org').value,ty=+$('b_type').value,v=num($('b_val').value);
+  const hist=Object.entries(st).filter(([,x])=>x).map(([k,x])=>({i:+k.split('|')[0],x}));
+  if(!COEF[g]){o.innerHTML='<div class="msg">Ⅲ·Ⅳ등급 계수표는 준비 중입니다.</div><p class="hint">원표 확인 후 추가됩니다. 지금은 상담을 이용해 주세요.</p>';return}
+  if(!v){o.innerHTML='<div class="msg">사고 직전 차량가격을 넣어 주세요.</div>';return}
+  if(!hist.length){o.innerHTML='<div class="msg">아래에서 수리한 부위를 표시해 주세요.</div>';return}
+  const tbl=COEF[g][org];
+  const half1=hist.length===1&&hist[0].x==='X'&&P[hist[0].i][1]==='1';
+  let sum=0;hist.forEach(h=>{const c=tbl[h.i];sum+=(h.x==='W'||half1)?c/2:c});
+  const top=Math.max(...hist.map(h=>RANKS.indexOf(P[h.i][1]))),rk=RK[ty][top],slt=SLT[ty];
+  const root=Math.sqrt(v*sum),raw=root/slt*rk,dv=Math.ceil(raw-1e-9);
+  o.innerHTML=`<div class="k">제22조 수리이력 감가액</div><div class="big">${won(dv)}만원</div>
+  <ul class="steps"><li>감가계수 합${half1?' (1랭크 1곳 교환 50%)':''}<b>${sum.toLocaleString('ko-KR')}</b></li>
+  <li>√(${won(v)} × ${sum.toLocaleString('ko-KR')})<b>${root.toFixed(2)}</b></li>
+  <li>÷ slt 계수<b>${slt}</b></li><li>× 최고 랭크(${GRP[RANKS[top]]}) 계수<b>${rk}</b></li>
+  <li>계산값 → 올림<b>${raw.toFixed(2)} → ${won(dv)}</b></li>
+  <li>사고 후 차량가격<b>${won(v-dv)}만원</b></li></ul>
+  ${UNSURE[g]?`<div class="warn">확인 필요: ${UNSURE[g]}</div>`:''}${ty?'<div class="warn">확인 필요: 승용 외 차종의 감가계수는 승용 표를 그대로 쓰고 있습니다.</div>':''}`;
+}
+['b_type','b_org','b_grade','b_val'].forEach(i=>$(i).addEventListener('input',calcB));
+$('b_val').addEventListener('blur',e=>{fmt(e.target);calcB()});
+function demo(){Object.keys(st).forEach(k=>setPart(k,''));$('b_type').value='0';$('b_org').value='0';$('b_grade').value='g1';$('b_val').value='5,102';
+  setPart('4|','X');setPart('15|좌','W');setPart('15|우','W');setPart('12|','W');setPart('13|','W');calcB()}
+$('b_demo').addEventListener('click',demo);
+$('b_clear').addEventListener('click',()=>{rows.forEach(r=>setPart(r.key,''));calcB()});
+calcA();demo();
+}
+</script>
+</body>
+</html>
