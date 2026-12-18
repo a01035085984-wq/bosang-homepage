@@ -271,7 +271,7 @@ $('c_form').addEventListener('submit',async e=>{
     이름:$('c_name').value,연락처:$('c_tel').value,차량번호:$('c_car').value,사고일:$('c_date').value,
     이메일:$('c_mail').value,문의내용:$('c_msg').value,계산내용:$('c_sum').textContent,개인정보동의:'동의함'};
   if($('c_mail').value)data._replyto=$('c_mail').value;
-  $('c_send').disabled=true;r.textContent='보내는 중입니다…';
+  $('c_send').disabled=true;r.textContent='보내는 중입니다. 1분쯤 걸릴 수 있으니 창을 닫지 말고 기다려 주세요.';
   try{const res=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
     const j=await res.json();if(!res.ok||String(j.success)!=='true')throw 0;
     r.textContent='신청이 접수되었습니다. 확인 후 연락드리겠습니다.';$('c_form').reset();
