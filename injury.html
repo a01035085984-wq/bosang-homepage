@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대인 보험금 계산기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 손해사정 실무 도구, 차분하고 큰 글씨.
+   IDEA: 약관 지급기준표를 한 장씩 넘기며 칸을 채우는 손해사정서.
+   PICTURE: 과실 공제 후 금액을 큰 숫자로, 아래 항목별 내역.
+   COLOUR/TYPE: 흰 바탕, 검정, 결과 강조 빨강. Noto Sans KR.
+   LAYOUT: 한 줄 기둥, 휴대폰 우선. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5f5f5f,#a8a8a8);--line:light-dark(#d9d9d9,#333);--red:light-dark(#d4001f,#ff4d5e);--soft:light-dark(#f5f5f3,#1b1b1b);--warn:light-dark(#fff4d6,#3a300f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+header{border-top:6px solid var(--ink);padding-top:14px}
+.home{display:inline-block;margin:0 0 8px;font-size:15px;color:var(--mute);text-decoration:none}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900}
+.sub{color:var(--mute);margin:0 0 14px;font-size:16px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.tabs button{font:inherit;font-weight:700;min-height:52px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+label.f{display:block;margin:14px 0 4px;font-weight:700}
+.hint{font-size:14px;color:var(--mute);font-weight:400}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}.unit input{padding-right:54px;text-align:right}
+h2{font-size:21px;margin:26px 0 4px;border-top:2px solid var(--ink);padding-top:10px}
+.note{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:15px;margin:10px 0}
+.info{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px;margin:10px 0}
+.info b{display:block}
+.result{margin:22px 0 10px;padding:18px;border:2px solid var(--ink);border-radius:12px}
+.result .k{font-size:15px;color:var(--mute);font-weight:700}
+.result .big{font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.1;color:var(--red);white-space:nowrap}
+.result .msg{font-weight:700;font-size:18px}
+.steps{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.steps li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li>span{flex:1 1 auto;min-width:0}.steps li b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.steps li.tot{font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.helper{margin:10px 0;padding:14px;border:1.5px dashed var(--ink);border-radius:10px;background:var(--soft)}
+.drow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:6px}
+.drow input,.drow select{min-height:44px;font-size:15px;padding:6px 8px}
+.dhead{font-size:13px;color:var(--mute);font-weight:700}
+table.pt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+table.pt th,table.pt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+table.pt th:first-child,table.pt td:first-child{text-align:left}
+.contact{margin-top:26px;padding:16px;background:var(--soft);border-radius:12px;font-size:15px}
+.contact .tel{font-size:22px;font-weight:900;white-space:nowrap}
+.docs{margin:4px 0;padding-left:20px}
+.sum{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--soft);padding:10px;border-radius:8px;margin:0}
+.agree{margin:14px 0}.agree label{display:flex;gap:10px;align-items:flex-start}.agree input{width:24px;min-height:24px;flex:none;margin-top:3px}
+.fee{display:grid;gap:10px;margin:10px 0}.fee1{border:1.5px solid var(--line);border-radius:10px;padding:12px}.fee1 b{display:block}.fee1 .amt{font-size:22px;font-weight:900;color:var(--red)}.fee1 p{margin:4px 0 0;font-size:15px}
+.cmsg{margin-top:10px;font-weight:700}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.hgrid{max-height:320px;overflow:auto;font-size:14px}
+footer{margin-top:18px;font-size:13px;color:var(--mute)}
+@media(max-width:480px){.row2{grid-template-columns:1fr}.drow{grid-template-columns:1fr 1fr}.dhead{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="home" href="index.html">← 하나로종합손해사정법인 홈</a>
+<h1>대인 보험금 계산기</h1>
+<p class="sub">자동차보험 표준약관 '대인배상 보험금 지급기준'에 따라 부상·후유장해·사망 보험금을 어림해 봅니다. <b>법원 판결 금액(손해액)이 아닌 보험금 기준입니다.</b></p>
+</header>
+
+<div class="tabs" role="tablist">
+<button role="tab" data-t="inj" aria-selected="true">부상</button>
+<button role="tab" data-t="dis" aria-selected="false">후유장해</button>
+<button role="tab" data-t="dth" aria-selected="false">사망</button>
+</div>
+
+<div class="row2">
+<div><label class="f" for="birth">생년월일</label><input type="date" id="birth" value="1985-03-15"></div>
+<div><label class="f" for="acc">사고일</label><input type="date" id="acc" value="2026-07-15"></div>
+</div>
+<div id="lossBox" hidden><label class="f" for="loss"><span id="lossLbl">후유장해 진단일</span></label><input type="date" id="loss" value="2026-11-10"></div>
+<div class="row2">
+<div><label class="f" for="itype">소득 기준</label>
+<select id="itype"><option value="real">급여·사업소득(실제 소득)</option><option value="day">무직·가사·학생(일용임금)</option></select></div>
+<div id="incBox"><label class="f" for="inc">월평균 소득 <span class="hint">세후</span></label><div class="unit"><input id="inc" inputmode="numeric" value="3,500,000"><span>원</span></div></div>
+</div>
+<p class="hint" id="dayInfo" style="margin:4px 0 0"></p>
+<label class="f" for="fault">내 과실 비율</label>
+<div class="unit"><input id="fault" inputmode="numeric" value="20"><span>%</span></div>
+
+<!-- 부상 -->
+<section id="p_inj">
+<h2>부상</h2>
+<label class="f" for="grade">상해등급</label>
+<select id="grade"></select>
+<div class="note">상해등급은 진단서의 병명으로 정해집니다. <b>진단기간 또는 입원이 3주 이내라면 대개 12급</b>이며, 그 외에는 추가 검토가 필요합니다.</div>
+<div class="row2">
+<div><label class="f" for="inDays">입원일수</label><div class="unit"><input id="inDays" inputmode="numeric" value="10"><span>일</span></div></div>
+<div><label class="f" for="outDays">통원일수</label><div class="unit"><input id="outDays" inputmode="numeric" value="8"><span>일</span></div></div>
+</div>
+<label class="f" for="offDays">일하지 못한 날수(휴업일수)</label>
+<div class="unit"><input id="offDays" inputmode="numeric" value="20"><span>일</span></div>
+<div class="info"><b>간병비</b>상해 1~5급으로 입원한 경우, 1~2급 60일, 3~4급 30일, 5급 15일을 한도로 입원 기간 동안 일용근로자 하루 임금을 인정합니다. 6급 이하는 인정하지 않습니다.</div>
+<p class="hint">치료비는 보험회사가 병원에 직접 지급하므로 여기에는 넣지 않았습니다.</p>
+</section>
+
+<!-- 후유장해 -->
+<section id="p_dis" hidden>
+<h2>후유장해</h2>
+<label class="f" for="rate">노동능력상실률 <span class="hint">후유장해 진단서의 비율</span></label>
+<div class="gline" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><div class="unit"><input id="rate" inputmode="decimal" value="15"><span>%</span></div><button class="btn" id="h_open" type="button" style="margin:0">장해 병산 도우미</button></div>
+<p class="hint" id="rateInfo" style="margin:4px 0 0">장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.</p>
+<div class="helper" id="h_box" hidden>
+<b>장해 병산 도우미</b>
+<p class="hint" style="margin:4px 0 8px">장해율이 높은 것부터, 남은 노동능력에 다음 장해율을 곱해 더합니다. 병산율 = A + (100 − A) × B … 한시장해는 그 기간이 끝나면 빼고 다시 병산합니다.</p>
+<div class="drow dhead"><span>부위</span><span>상실률(%)</span><span>구분</span><span>한시 기간(년)</span></div>
+<div id="h_rows"></div>
+<div class="btns" style="margin-top:4px"><button class="btn" id="h_add" type="button">줄 추가</button><button class="btn" id="h_ex" type="button">예시 넣기</button></div>
+<div id="h_out"></div>
+<div class="btns"><button class="btn main" id="h_use" type="button">이 값으로 계산</button><button class="btn" id="h_reset" type="button">병산 해제</button><button class="btn" id="h_close" type="button">닫기</button></div>
+</div>
+<label class="f" style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="nurse" style="width:24px;min-height:24px;flex:none"> 가정간호 대상으로 판정받았습니다</label>
+<div class="info"><b>가정간호비</b>노동능력상실률 100% 후유장해 판정을 받은 사람 중 식물인간 상태, 척수손상으로 인한 사지마비 등 가정간호가 필요한 경우 인정합니다. 일용근로자 임금을 기준으로 남은 생존기간(여명) 동안 인정하며, 금액은 사건별로 따로 산정하므로 이 계산기에는 넣지 않았습니다.</div>
+<div class="note">후유장해는 진단서, 의무기록, 의료자문 결과에 따라 달라질 수 있습니다. 한시장해는 영구장해가 아닌 일시적인 장해입니다.</div>
+</section>
+
+<!-- 사망 -->
+<section id="p_dth" hidden>
+<h2>사망</h2>
+<p class="hint">위자료와 장례비는 약관에 정해진 금액이고, 상실수익액은 소득에서 생활비 1/3을 빼고 호프만계수를 곱해 계산합니다.</p>
+</section>
+
+<div class="result" id="out" aria-live="polite"></div>
+
+<details><summary>호프만계수표 보기 (월 단위)</summary>
+<p class="hint">월 5/12% 단리, 소수 넷째 자리 미만 버림. 합계 계수는 240을 넘지 못합니다.</p>
+<div class="hgrid"><table class="pt"><thead><tr><th>개월</th><th>계수</th><th>개월</th><th>계수</th><th>개월</th><th>계수</th></tr></thead><tbody id="htab"></tbody></table></div>
+</details>
+
+<div class="contact">
+<strong>참고용 계산입니다.</strong> 실제 보험금은 진단서·의무기록·의료자문 결과, 소득 자료, 과실비율 등에 따라 달라집니다. 정확한 산정은 손해사정사와 상담하세요.<br>
+하나로종합손해사정법인 <span class="tel">010-3508-5984</span>
+<div class="btns"><button class="btn main" id="c_open" type="button">이 결과로 상담 신청</button></div>
+</div>
+
+<section id="consult" hidden>
+<h2>상담 신청</h2>
+<div class="grp"><b>1차 평가에 제출하실 서류</b></div>
+<ul class="docs"><li>진단서</li><li>치료확인서(입·통원 확인서)</li><li>교통사고사실확인원 또는 사고 내용을 상세히 적은 글</li><li>소득에 대한 자료 (없으면 일용노임을 적용합니다)</li><li>후유장해진단서 (발행된 경우)</li></ul>
+<div class="fee">
+<div class="fee1"><b>1차 평가 보수</b><span class="amt">55,000원</span><p>제출하신 서류를 바탕으로 약관 기준 보험금을 1차로 평가해 드립니다. 비용은 선납이며 부가세 포함입니다.</p></div>
+<div class="fee1"><b>2차 평가 보수</b><span class="amt">개별 상담 후 결정</span><p>사건 내용과 쟁점을 확인한 뒤 안내해 드립니다.</p></div>
+</div>
+<form id="c_form" novalidate>
+<div class="row2">
+<div><label class="f" for="c_name">이름</label><input id="c_name" autocomplete="name"></div>
+<div><label class="f" for="c_tel">연락처</label><input id="c_tel" type="tel" inputmode="tel" autocomplete="tel"></div>
+</div>
+<label class="f" for="c_mail">이메일 <span class="hint">회신받으실 주소(선택)</span></label><input id="c_mail" type="email" autocomplete="email">
+<label class="f" for="c_msg">문의 내용</label><textarea id="c_msg" rows="4"></textarea>
+<label class="f">함께 보내는 계산 내용</label><pre class="sum" id="c_sum"></pre>
+<div class="agree"><label><input type="checkbox" id="c_ok"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br><span class="hint">수집 항목: 이름, 연락처, 이메일, 문의 내용, 계산 내용. 목적: 대인 보험금 상담 및 회신. 보유 기간: 상담 종료 후 1년. 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</span></span></label></div>
+<div class="btns"><button class="btn main" type="submit" id="c_send">신청하기</button><button class="btn" type="button" id="c_cancel">닫기</button></div>
+<div class="cmsg" id="c_res" aria-live="polite"></div>
+</form>
+</section>
+
+<footer>근거: 자동차보험 표준약관 별표1 대인배상 보험금 지급기준. 일용근로자 임금 = (공사부문 보통인부 + 제조부문 단순노무종사원) ÷ 2 × 25일. 법원식 손해액은 계산하지 않습니다.</footer>
+</div>
+
+<script>
+{
+const H=[0,0.9958,1.9875,2.9752,3.9588,4.9384,5.914,6.8857,7.8534,8.8173,9.7773,10.7334,11.6858,12.6344,13.5793,14.5205,15.458,16.3918,17.3221,18.2487,19.1718,20.0913,21.0074,21.9199,22.829,23.7347,24.6369,25.5358,26.4313,27.3235,28.2124,29.098,29.9804,30.8595,31.7354,32.6081,33.4777,34.3441,35.2074,36.0676,36.9248,37.7789,38.6299,39.478,40.3231,41.1652,42.0043,42.8406,43.6739,44.5043,45.3319,46.1567,46.9786,47.7977,48.614,49.4276,50.2384,51.0465,51.8519,52.6545,53.4545,54.2519,55.0466,55.8387,56.6281,57.415,58.1993,58.9811,59.7603,60.537,61.3112,62.0829,62.8521,63.6189,64.3832,65.1451,65.9046,66.6617,67.4164,68.1688,68.9188,69.6665,70.4118,71.1548,71.8956,72.634,73.3702,74.1042,74.8359,75.5654,76.2926,77.0177,77.7406,78.4613,79.1799,79.8963,80.6106,81.3228,82.0328,82.7408,83.4467,84.1505,84.8522,85.5519,86.2496,86.9453,87.6389,88.3306,89.0202,89.7079,90.3936,91.0774,91.7592,92.4391,93.117,93.7931,94.4673,95.1395,95.8099,96.4784,97.1451,97.8099,98.4729,99.1341,99.7934,100.4509,101.1067,101.7606,102.4128,103.0632,103.7119,104.3588,105.0039,105.6473,106.2891,106.9291,107.5674,108.204,108.8389,109.4721,110.1037,110.7336,111.3619,111.9885,112.6135,113.2369,113.8587,114.4788,115.0974,115.7143,116.3297,116.9435,117.5558,118.1665,118.7756,119.3832,119.9893,120.5938,121.1968,121.7983,122.3983,122.9968,123.5938,124.1894,124.7834,125.376,125.9672,126.5568,127.1451,127.7319,128.3172,128.9012,129.4837,130.0648,130.6445,131.2228,131.7998,132.3753,132.9495,133.5223,134.0937,134.6638,135.2325,135.7999,136.3659,136.9306,137.494,138.056,138.6168,139.1762,139.7344,140.2912,140.8468,141.401,141.954,142.5058,143.0562,143.6054,144.1534,144.7001,145.2455,145.7897,146.3327,146.8745,147.415,147.9543,148.4925,149.0294,149.5651,150.0996,150.6329,151.1651,151.6961,152.2259,152.7545,153.282,153.8083,154.3335,154.8575,155.3803,155.9021,156.4227,156.9422,157.4605,157.9778,158.4939,159.0089,159.5228,160.0357,160.5474,161.058,161.5676,162.0761,162.5835,163.0898,163.5951,164.0993,164.6024,165.1045,165.6055,166.1055,166.6045,167.1024,167.5993,168.0952,168.59,169.0839,169.5767,170.0685,170.5593,171.0491,171.5379,172.0257,172.5125,172.9983,173.4832,173.967,174.4499,174.9319,175.4128,175.8928,176.3719,176.8499,177.3271,177.8033,178.2785,178.7528,179.2262,179.6986,180.1702,180.6407,181.1104,181.5792,182.047,182.5139,182.9799,183.4451,183.9093,184.3726,184.835,185.2966,185.7572,186.217,186.6759,187.1339,187.591,188.0473,188.5027,188.9573,189.411,189.8638,190.3158,190.7669,191.2172,191.6666,192.1152,192.563,193.0099,193.456,193.9013,194.3457,194.7893,195.2321,195.6741,196.1153,196.5557,196.9952,197.434,197.8719,198.3091,198.7455,199.181,199.6158,200.0498,200.483,200.9155,201.3471,201.778,202.2081,202.6374,203.066,203.4938,203.9209,204.3471,204.7727,205.1975,205.6215,206.0448,206.4673,206.8891,207.3101,207.7305,208.15,208.5689,208.987,209.4044,209.8211,210.237,210.6522,211.0667,211.4805,211.8936,212.306,212.7177,213.1286,213.5389,213.9484,214.3573,214.7654,215.1729,215.5797,215.9858,216.3912,216.7959,217.2,217.6033,218.006,218.408,218.8093,219.21,219.61,220.0094,220.408,220.806,221.2034,221.6001,221.9961,222.3915,222.7862,223.1803,223.5738,223.9666,224.3587,224.7502,225.1411,225.5314,225.921,226.31,226.6983,227.086,227.4731,227.8596,228.2455,228.6307,229.0153,229.3993,229.7827,230.1655,230.5476,230.9292,231.3101,231.6905,232.0702,232.4494,232.8279,233.2059,233.5832,233.96,234.3362,234.7118,235.0868,235.4612,235.835,236.2083,236.5809,236.953,237.3245,237.6955,238.0659,238.4357,238.8049,239.1736,239.5417,239.9092,240.2762,240.6426,241.0084,241.3737,241.7385,242.1027,242.4663,242.8294,243.1919,243.5539,243.9153,244.2763,244.6366,244.9964,245.3557,245.7145,246.0727,246.4303,246.7875,247.1441,247.5002,247.8557,248.2108,248.5653,248.9193,249.2727,249.6257,249.9781,250.33,250.6814,251.0323,251.3826,251.7325,252.0818,252.4307,252.779,253.1268,253.4741,253.821,254.1673,254.5131,254.8584,255.2032,255.5476,255.8914,256.2348,256.5776,256.92,257.2619,257.6033,257.9442,258.2846,258.6245,258.964,259.303,259.6415,259.9795,260.3171,260.6542,260.9908,261.3269,261.6626,261.9978,262.3325,262.6667,263.0005,263.3339,263.6667,263.9992,264.3311,264.6626,264.9936,265.3242,265.6543,265.984,266.3132,266.642,266.9703,267.2982,267.6256,267.9526,268.2791,268.6052,268.9308,269.256,269.5808,269.9051,270.229,270.5525,270.8755,271.1981,271.5202,271.8419,272.1632,272.4841,272.8045,273.1245,273.4441,273.7632,274.0819,274.4002,274.7181,275.0356,275.3526,275.6692,275.9855,276.3012,276.6166,276.9316,277.2461,277.5603,277.874,278.1873,278.5002,278.8127,279.1248,279.4365,279.7478,280.0587,280.3691,280.6792,280.9889,281.2982,281.607,281.9155,282.2236,282.5313,282.8386,283.1455,283.452,283.7581,284.0639,284.3692,284.6742,284.9787,285.2829,285.5867,285.8901,286.1932,286.4958,286.7981,287.1,287.4015,287.7026,288.0034,288.3037,288.6037,288.9034,289.2026,289.5015,289.8,290.0981,290.3959,290.6933,290.9903,291.287,291.5833,291.8792,292.1748,292.47,292.7648,293.0593,293.3534,293.6472,293.9406,294.2336,294.5263,294.8186,295.1106,295.4022,295.6935,295.9844,296.275,296.5652,296.855,297.1445,297.4337,297.7225,298.0109,298.2991,298.5868,298.8743,299.1613,299.4481,299.7345,300.0205,300.3062,300.5916,300.8766,301.1613,301.4457,301.7297,302.0134,302.2968,302.5798,302.8625,303.1448,303.4268,303.7085,303.9899,304.2709,304.5516,304.832,305.1121,305.3918,305.6712,305.9502,306.229,306.5074,306.7855,307.0633,307.3407,307.6179,307.8947,308.1712,308.4474,308.7232,308.9988,309.274,309.5489,309.8235,310.0978,310.3718,310.6454,310.9188,311.1918,311.4646,311.737,312.0091,312.2809,312.5524,312.8236,313.0944,313.365,313.6353,313.9052,314.1749,314.4443,314.7133,314.9821,315.2505,315.5187,315.7866,316.0541,316.3214,316.5883,316.855,317.1214,317.3875,317.6532,317.9187,318.1839,318.4488,318.7134,318.9777,319.2418,319.5055,319.769,320.0321,320.295,320.5576,320.8199,321.0819,321.3436,321.605,321.8662,322.127,322.3876,322.6479,322.908,323.1677,323.4272,323.6863,323.9452,324.2039,324.4622,324.7203,324.9781,325.2356,325.4928,325.7498,326.0064,326.2629,326.519,326.7749,327.0304,327.2858,327.5408,327.7956,328.0501,328.3043,328.5583,328.812,329.0654,329.3186,329.5715,329.8241,330.0765,330.3286,330.5804,330.832,331.0833,331.3344,331.5851,331.8357,332.0859,332.3359,332.5857,332.8351,333.0844,333.3333,333.582,333.8305,334.0787,334.3266,334.5743,334.8217,335.0689,335.3158,335.5624,335.8089,336.055,336.3009,336.5466,336.792,337.0371,337.282,337.5266,337.771,338.0152,338.2591,338.5028,338.7462,338.9893,339.2322,339.4749,339.7173,339.9595,340.2014,340.4431,340.6846,340.9258,341.1668,341.4075,341.648,341.8882,342.1282,342.368,342.6075,342.8468,343.0858,343.3246,343.5632,343.8015,344.0396,344.2775,344.5151,344.7525,344.9896,345.2266,345.4632,345.6997,345.9359,346.1719,346.4077,346.6432,346.8785,347.1135,347.3484,347.583,347.8174,348.0515,348.2854,348.5191,348.7526,348.9858,349.2188,349.4516,349.6842,349.9165,350.1486,350.3805,350.6121,350.8436,351.0748,351.3058,351.5366,351.7671,351.9974,352.2275,352.4574,352.6871,352.9165,353.1458,353.3748,353.6036,353.8321,354.0605,354.2886,354.5165,354.7442,354.9717,355.199,355.4261,355.6529,355.8795,356.106,356.3322,356.5581,356.7839,357.0095,357.2348,357.46,357.6849,357.9096,358.1341,358.3584,358.5825,358.8064,359.0301,359.2535,359.4768,359.6998,359.9227,360.1453,360.3677,360.59,360.812,361.0338,361.2554,361.4768,361.698,361.919,362.1398,362.3604,362.5808,362.8009,363.0209,363.2407,363.4603,363.6797,363.8988,364.1178,364.3366,364.5552,364.7736,364.9917,365.2097,365.4275,365.6451,365.8625,366.0797,366.2967,366.5135,366.7301,366.9465,367.1627,367.3787,367.5946,367.8102,368.0256,368.2409,368.4559,368.6708,368.8855,369.0999,369.3142,369.5283,369.7422,369.9559,370.1695,370.3828,370.5959,370.8089,371.0217,371.2342,371.4466,371.6588,371.8708,372.0827,372.2943,372.5058,372.717,372.9281,373.139,373.3497,373.5603,373.7706,373.9808,374.1907,374.4005,374.6101,374.8195,375.0288,375.2378,375.4467,375.6554,375.8639,376.0723,376.2804,376.4884,376.6962,376.9038,377.1112,377.3185,377.5256,377.7325,377.9392,378.1457,378.3521,378.5583,378.7643,378.9701,379.1758,379.3812,379.5865,379.7917,379.9966,380.2014,380.406,380.6104,380.8147,381.0188,381.2227,381.4264,381.63,381.8334,382.0366,382.2396,382.4425,382.6452,382.8477,383.0501,383.2523,383.4543,383.6562,383.8578,384.0594,384.2607,384.4619,384.6629,384.8637,385.0644,385.2649,385.4652,385.6654,385.8654,386.0652,386.2649,386.4644,386.6637,386.8629,387.0619,387.2607,387.4594,387.6579,387.8563,388.0545,388.2525,388.4503,388.648,388.8456,389.0429,389.2401,389.4372,389.6341,389.8308,390.0273,390.2237,390.42,390.6161,390.812,391.0077,391.2033,391.3988,391.594,391.7892,391.9841,392.1789,392.3736,392.5681,392.7624,392.9566,393.1506,393.3445,393.5382,393.7317,393.9251,394.1183,394.3114,394.5044,394.6971,394.8897,395.0822,395.2745,395.4667,395.6587,395.8505,396.0422,396.2337,396.4251,396.6164,396.8074,396.9984,397.1892,397.3798,397.5703,397.7606,397.9508,398.1408,398.3307,398.5204,398.71,398.8994,399.0887,399.2778,399.4668,399.6556,399.8443,400.0328,400.2212,400.4094,400.5975,400.7854,400.9732,401.1609,401.3484,401.5357,401.7229,401.91,402.0969,402.2837,402.4703,402.6568,402.8431,403.0293,403.2154,403.4013,403.587,403.7726,403.9581,404.1434,404.3286,404.5137,404.6986,404.8833,405.0679,405.2524,405.4367,405.6209,405.805,405.9889,406.1727,406.3563,406.5398,406.7231,406.9063,407.0894,407.2723,407.4551,407.6378,407.8203,408.0026,408.1849,408.367,408.5489,408.7307,408.9124,409.094,409.2754,409.4566,409.6378,409.8188,409.9996,410.1803,410.3609,410.5414,410.7217,410.9019,411.0819,411.2618,411.4416,411.6212,411.8008,411.9801,412.1594,412.3385,412.5174,412.6963,412.875,413.0536,413.232,413.4103,413.5885,413.7665,413.9444,414.1222,414.2998,414.4774,414.6547,414.832,415.0091,415.1861,415.363,415.5397,415.7163,415.8928,416.0691,416.2453,416.4214,416.5974,416.7732,416.9489,417.1244,417.2999,417.4752,417.6504,417.8254,418.0004,418.1752,418.3498,418.5244,418.6988,418.8731,419.0473,419.2213,419.3952,419.569,419.7427,419.9162,420.0896,420.2629,420.436,420.6091,420.782,420.9548,421.1274,421.3,421.4724,421.6447,421.8169,421.9889,422.1608,422.3326,422.5043,422.6758,422.8473,423.0186,423.1898,423.3608,423.5318,423.7026,423.8733,424.0438,424.2143,424.3846,424.5548,424.7249,424.8949,425.0648,425.2345,425.4041,425.5736,425.743,425.9122,426.0814,426.2504,426.4193,426.588,426.7567,426.9252,427.0937,427.262,427.4301,427.5982,427.7662,427.934,428.1017,428.2693,428.4368,428.6042,428.7714,428.9385,429.1055,429.2724,429.4392,429.6059];
+const WAGE=[["2021-01-01",141096,80656],["2021-07-01",141096,81196],["2021-09-01",144481,81196],["2022-01-01",148510,82001],["2022-07-01",148510,84303],["2022-09-01",153671,84303],["2023-01-01",157068,84618],["2023-07-01",157068,86303],["2023-09-01",161858,86303],["2024-01-01",165545,86008],["2024-09-01",167081,86008],["2024-10-01",167081,90085],["2025-01-01",169804,90085],["2025-07-01",169804,90830],["2025-09-01",171037,90830],["2026-01-01",172068,90694],["2026-07-01",172068,95767],["2026-09-01",172698,95767]];
+const INJ=[[2000000,60],[1760000,60],[1520000,30],[1280000,30],[750000,15],[500000,0],[400000,0],[300000,0],[250000,0],[200000,0],[200000,0],[150000,0],[150000,0],[150000,0]];
+const BAND=[[0,500000],[5,800000],[9,1000000],[14,1200000],[20,1600000],[27,2000000],[35,2400000],[45,4000000]];
+const $=id=>document.getElementById(id);
+const num=s=>Number(String(s).replace(/[^0-9.]/g,''))||0;
+const won=n=>Math.floor(n).toLocaleString('ko-KR');
+const fmt=el=>{const v=num(el.value);el.value=v?v.toLocaleString('ko-KR'):''};
+const d=s=>{const x=new Date(s);return isNaN(x)?null:x};
+const age=(b,t)=>{let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
+const months=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;return Math.max(0,m)};
+const Hc=m=>Math.min(240,H[Math.max(0,Math.min(1200,m))]); // 누적 계수, 240 한도
+function wage(dt){let w=WAGE[0];for(const r of WAGE){if(new Date(r[0])<=dt)w=r}const day=(w[1]+w[2])/2;const mon=w[0]<'2023'?Math.floor(day*25):Math.round(day*25);return {day,mon,date:w[0]}}
+
+$('grade').innerHTML=INJ.map((r,i)=>`<option value="${i+1}"${i===11?' selected':''}>${i+1}급</option>`).join('');
+let ht='';for(let i=0;i<=400;i++){ht+=`<tr><td>${i}</td><td>${H[i].toFixed(4)}</td><td>${i+401}</td><td>${H[i+401].toFixed(4)}</td><td>${i+801<=1200?i+801:''}</td><td>${i+801<=1200?H[i+801].toFixed(4):''}</td></tr>`}
+$('htab').innerHTML=ht;
+
+let tab='inj';
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['inj','dis','dth'].forEach(t=>$('p_'+t).hidden=t!==tab);$('lossBox').hidden=tab==='inj';$('lossLbl').textContent=tab==='dth'?'사망일':'후유장해 진단일';calc()}));
+
+/* 장해 병산 도우미 */
+let periods=null; // [{from,to,rate}] 개월, to=null 은 끝까지
+function addRow(p='',r='',k='영구',y=''){const div=document.createElement('div');div.className='drow';div.innerHTML=`<input placeholder="부위" value="${p}"><input inputmode="decimal" placeholder="%" value="${r}"><select><option${k==='영구'?' selected':''}>영구</option><option${k==='한시'?' selected':''}>한시</option></select><input inputmode="decimal" placeholder="년" value="${y}">`;$('h_rows').appendChild(div);div.addEventListener('input',hCalc)}
+function combine(rs){rs=[...rs].sort((a,b)=>b-a);let t=0;for(const r of rs)t=t+(100-t)*r/100;return Math.round(t*100)/100}
+function hCalc(){
+  const rows=[...$('h_rows').children].map(x=>{const v=x.querySelectorAll('input,select');return {p:v[0].value||'장해',r:num(v[1].value),k:v[2].value,y:num(v[3].value)}}).filter(x=>x.r>0);
+  if(!rows.length){$('h_out').innerHTML='';return null}
+  const cuts=[...new Set(rows.filter(x=>x.k==='한시'&&x.y>0).map(x=>Math.round(x.y*12)))].sort((a,b)=>a-b);
+  const bounds=[0,...cuts];const res=[];
+  bounds.forEach((f,i)=>{const t=i+1<bounds.length?bounds[i+1]:null;const live=rows.filter(x=>x.k==='영구'||(x.y>0&&Math.round(x.y*12)>f));if(!live.length)return;res.push({from:f,to:t,rate:combine(live.map(x=>x.r)),who:live.map(x=>x.p).join('·')})});
+  const lab=m=>m%12?m+'개월':m/12+'년';
+  $('h_out').innerHTML=`<table class="pt"><thead><tr><th>기간</th><th>남은 장해</th><th>병산율</th></tr></thead><tbody>${res.map(p=>`<tr><td>${lab(p.from)}~${p.to===null?'정년':lab(p.to)}</td><td>${p.who}</td><td><b>${p.rate}%</b></td></tr>`).join('')}</tbody></table>`;
+  return res;
+}
+$('h_open').addEventListener('click',()=>{$('h_box').hidden=!$('h_box').hidden;if(!$('h_rows').children.length){addRow();addRow()}hCalc()});
+$('h_add').addEventListener('click',()=>{if($('h_rows').children.length<5)addRow()});
+$('h_ex').addEventListener('click',()=>{$('h_rows').innerHTML='';addRow('요추',15,'영구','');addRow('무릎',10,'한시',3);addRow('손목',8,'한시',5);hCalc()});
+$('h_use').addEventListener('click',()=>{const r=hCalc();if(!r)return;periods=r;$('rate').value=r[0].rate;$('rate').readOnly=true;$('rateInfo').textContent='병산 적용 중: '+r.map(p=>p.rate+'%').join(' → ');$('h_box').hidden=true;calc()});
+$('h_reset').addEventListener('click',()=>{periods=null;$('rate').readOnly=false;$('rateInfo').textContent='장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.';calc()});
+$('h_close').addEventListener('click',()=>{$('h_box').hidden=true});
+
+let summaryText='';
+function calc(){
+  const o=$('out'),b=d($('birth').value),a=d($('acc').value),f=Math.min(100,num($('fault').value))/100,day=$('itype').value==='day';
+  $('incBox').hidden=day;
+  if(!b||!a){o.innerHTML='<div class="msg">생년월일과 사고일을 넣어 주세요.</div>';return}
+  const L=[];let total=0,note='';const add=(k,v)=>{L.push([k,v]);total+=v};
+  if(tab==='inj'){
+    const g=+$('grade').value,inD=num($('inDays').value),outD=num($('outDays').value),off=num($('offDays').value);
+    const w=wage(a);const monInc=day?0:num($('inc').value);
+    add('상해 위자료('+g+'급)',INJ[g-1][0]);
+    if(!day&&off)add('휴업손해(1일 '+won(monInc/30)+'원 × '+off+'일 × 85%)',Math.floor(monInc/30*off*0.85));
+    const cd=Math.min(inD,INJ[g-1][1]);if(cd)add('간병비('+cd+'일 × 일용 '+won(w.day)+'원)',Math.floor(cd*w.day));
+    if(outD)add('통원 교통비 등('+outD+'일 × 8,000원)',outD*8000);
+    if(day)note='무직·가사·학생은 실제 소득 감소가 없으면 휴업손해를 인정하지 않는 것이 원칙입니다. 가사종사자 등은 사건별 확인이 필요합니다.';
+  }else{
+    const l=d($('loss').value);if(!l){o.innerHTML='<div class="msg">'+$('lossLbl').textContent+'을 넣어 주세요.</div>';return}
+    const ag=age(b,l);
+    if(ag<19||ag>=62){o.innerHTML=`<div class="k">${tab==='dis'?'후유장해':'사망'} 보험금</div><div class="msg">${ag<19?'19세 미만':'62세 이상'}은 개별적인 판단이 필요합니다.</div><p class="hint">취업 시기, 정년, 가동기간 계산이 사람마다 달라 계산기로 어림하기 어렵습니다. 아래 상담을 이용해 주세요.</p>`;summaryText=`나이 ${ag}세 - 개별 판단 필요`;return}
+    const M=months(l,new Date(b.getFullYear()+65,b.getMonth(),b.getDate()));
+    const w=wage(l);const inc=day?w.mon:num($('inc').value);
+    if(tab==='dth'){
+      add('사망 위자료('+(ag<65?'65세 미만':'65세 이상')+')',ag<65?80000000:50000000);
+      add('장례비',5000000);
+      const c=Hc(M);add('상실수익액('+won(inc)+'원 × 2/3 × 계수 '+c.toFixed(4)+')',Math.floor(inc*(2/3)*c));
+    }else{
+      const ps=periods||[{from:0,to:null,rate:num($('rate').value)}];
+      const top0=Math.max(...ps.map(p=>p.rate));
+      // 위자료용 환산 장해율: 영구장해 잔여기간(진단일~65세) 개월수 비율로 한시 구간 환산
+      let top=top0;if(ps.length>1&&M>0){let s=0;ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(t>p.from)s+=p.rate*(t-p.from)});top=Math.round(s/M*100)/100}
+      let lost=0,coefTxt=[];
+      ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(p.from>=M)return;const c=Hc(t)-Hc(p.from);lost+=inc*p.rate/100*c;coefTxt.push(p.rate+'%×'+c.toFixed(4))});
+      add('상실수익액('+won(inc)+'원 × '+coefTxt.join(' + ')+')',Math.floor(lost));
+      let sol;
+      if(top>=50){sol=Math.floor(($('nurse').checked?(ag<65?80000000:50000000):(ag<65?45000000:40000000))*top/100*0.85)}
+      else{sol=0;for(const r of BAND)if(top>=r[0])sol=r[1]}
+      add('후유장해 위자료(상실률 '+top+'%'+(ps.length>1?', 개월수 비율 환산':'')+')',sol);
+      note='상실수익액은 진단일부터 65세까지('+M+'개월) 호프만계수로 계산했습니다.'+(ps.length>1?' 장해가 기간별로 달라지는 경우 위자료는 각 기간의 장해율을 개월수 비율로 환산한 장해율('+top+'%)로 계산했습니다. 약관에 정해진 방법이 없어 당 법인 실무 기준(장해율 지속 월수기준)을 적용한 것입니다.':'');
+    }
+  }
+  const after=Math.floor(total*(1-f));
+  const head=tab==='inj'?'부상':tab==='dis'?'후유장해':'사망';
+  o.innerHTML=`<div class="k">${head} 보험금 (과실 ${Math.round(f*100)}% 공제 후)</div><div class="big">${won(after)}원</div>
+  <ul class="steps">${L.map(x=>`<li><span>${x[0]}</span><b>${won(x[1])}</b></li>`).join('')}<li class="tot">합계<b>${won(total)}</b></li><li>과실 ${Math.round(f*100)}% 공제<b>−${won(total-after)}</b></li></ul>
+  ${note?`<p class="hint">${note}</p>`:''}`;
+  summaryText=`[${head}] 생년월일 ${$('birth').value} / 사고일 ${$('acc').value}${tab!=='inj'?' / '+$('lossLbl').textContent+' '+$('loss').value:''}\n소득: ${day?'일용임금':$('inc').value+'원'} / 과실 ${Math.round(f*100)}%\n`+L.map(x=>x[0]+' '+won(x[1])+'원').join('\n')+`\n공제 후 ${won(after)}원`;
+}
+document.querySelectorAll('input,select').forEach(e=>{if(!e.closest('#c_form')&&!e.closest('#h_box'))e.addEventListener('input',calc)});
+['inc'].forEach(i=>$(i).addEventListener('blur',e=>{fmt(e.target);calc()}));
+$('itype').addEventListener('input',()=>{const w=wage(d($('acc').value)||new Date());$('dayInfo').textContent=$('itype').value==='day'?`일용임금: 하루 ${won(w.day)}원, 월 ${won(w.mon)}원 (${w.date} 기준 공표값)`:''});
+
+/* 상담 신청 */
+const MAIL='sago1472@hanmail.net';
+$('c_open').addEventListener('click',()=>{$('c_sum').textContent=summaryText;$('consult').hidden=false;$('consult').scrollIntoView({behavior:'smooth'})});
+$('c_cancel').addEventListener('click',()=>{$('consult').hidden=true});
+$('c_form').addEventListener('submit',async e=>{
+  e.preventDefault();const r=$('c_res');
+  if(!$('c_name').value.trim()||!$('c_tel').value.trim()){r.textContent='이름과 연락처를 넣어 주세요.';return}
+  if(!$('c_ok').checked){r.textContent='개인정보 수집·이용 동의에 체크해 주세요.';return}
+  const data={_subject:'[대인 보험금 계산기] 상담 신청 - '+$('c_name').value,_template:'box',_captcha:'false',이름:$('c_name').value,연락처:$('c_tel').value,이메일:$('c_mail').value,문의내용:$('c_msg').value,계산내용:$('c_sum').textContent,개인정보동의:'동의함'};
+  if($('c_mail').value)data._replyto=$('c_mail').value;
+  $('c_send').disabled=true;r.textContent='보내는 중입니다. 1분쯤 걸릴 수 있으니 창을 닫지 말고 기다려 주세요.';
+  try{const res=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await res.json();if(!res.ok||String(j.success)!=='true')throw 0;r.textContent='신청이 접수되었습니다. 확인 후 연락드리겠습니다.';$('c_form').reset()}
+  catch(_){r.textContent='전송하지 못했습니다. 전화(010-3508-5984)로 연락 주세요.'}
+  $('c_send').disabled=false;
+});
+calc();
+}
+</script>
+</body>
+</html>
