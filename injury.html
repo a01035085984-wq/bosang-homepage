@@ -79,7 +79,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <li>위쪽에서 <b>부상 · 후유장해 · 사망</b> 중 하나를 고릅니다.</li>
 <li>생년월일·사고일을 넣습니다. 후유장해는 장해 진단일, 사망은 사망일도 넣습니다.</li>
 <li>소득 기준을 고릅니다. 급여·사업소득이 있으면 월평균 소득(세후)을 넣고, 무직·가사·학생이면 일용임금으로 자동 계산합니다.</li>
-<li>내 과실 비율을 넣습니다. 모르시면 0으로 두세요.</li>
+<li>내 과실 비율을 넣습니다. 모르시면 과실비율 정보포털(손해보험협회)을 참고하시거나 0으로 두세요.</li>
 <li><b>부상</b>: 상해등급(모르시면 [상해등급표 보기]), 입원·통원일수, 일하지 못한 날수를 넣습니다.</li>
 <li><b>후유장해</b>: 진단서의 노동능력상실률을 넣습니다. 장해가 둘 이상이거나 한시장해가 있으면 [장해 병산 도우미]를 씁니다.</li>
 <li>아래 결과를 확인하고, 정확한 산정이 필요하면 [이 결과로 상담 신청]을 누릅니다.</li>
@@ -106,6 +106,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <p class="hint" id="dayInfo" style="margin:4px 0 0"></p>
 <label class="f" for="fault">내 과실 비율</label>
 <div class="unit"><input id="fault" inputmode="numeric" value="20"><span>%</span></div>
+<p class="hint" style="margin:4px 0 0">사고 유형별 과실비율은 손해보험협회 <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">과실비율 정보포털</a>을 참고하세요. 실제 과실은 사고 경위에 따라 달라질 수 있습니다.</p>
 
 <!-- 부상 -->
 <section id="p_inj">
