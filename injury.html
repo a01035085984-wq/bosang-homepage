@@ -348,7 +348,8 @@ function setBlock(f,a,house,day){
   const S=[];
   S.push(`피해자 ${jb(nm,'은','는')} 사고일 ${$('acc').value} 당시 ${ym(b,a)}의 ${sx}입니다.`);
   if(!dth||treat)S.push(`피해자의 주상해 부위는 「자동차손해배상보장법」상 제${g}급에 해당하는 상해${treat?'(치료 중 사망)':bInfo?'('+bInfo.gs.map(x=>'제'+x+'급').join('·')+' 병급)':''}로 설정되어 있습니다.`);
-  if(tab==='dis'&&l)S.push(`피해자는 ${$('loss').value} 후유장해 진단(당시 ${ym(b,l)})을 받았고, 노동능력상실률은 ${rateTxt()}로 설정하였습니다.`);
+  const noDis=tab==='inj'||(tab==='dis'&&!periods&&!num($('rate').value));if(noDis)S.push('피해자의 후유장해는 없는 것으로 설정하였고, 추후 후유장해가 발생되는 경우에는 다시 설정하여야 합니다.');
+  else if(tab==='dis'&&l)S.push(`피해자는 ${$('loss').value} 후유장해 진단(당시 ${ym(b,l)})을 받았고, 노동능력상실률은 ${rateTxt()}로 설정하였습니다.`);
   if(dth&&!treat)S.push(`피해자는 사고일 ${$('acc').value}(당시 ${ym(b,a)}) 현장 사망(사체검안)한 것으로 설정되었습니다.`);
   if(treat&&l)S.push(`피해자는 사고일 ${$('acc').value}(당시 ${ym(b,a)})이고, 사망진단일 ${$('loss').value}(당시 ${ym(b,l)})로 설정되었습니다.`);
   const off=num($('offDays').value),noOff=dth&&!treat;
