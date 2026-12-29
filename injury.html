@@ -66,6 +66,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 @media(max-width:480px){.row2{grid-template-columns:1fr}.drow{grid-template-columns:1fr 1fr}.dhead{display:none}}
 .ageln{font-size:.9em;color:#1f4e79;margin-top:4px;line-height:1.4}
 .setb{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.65;background:#f7f9fc}.setb ol{margin:0;padding-left:1.4em}.setb p{margin:8px 0 0;font-size:13.5px;color:#555}
+.req{color:#d0021b;margin-left:3px}.req2{color:#d0021b;margin-left:3px}.reqnote{font-size:14px;color:#555;margin:4px 0 10px}.need{border-color:#d0021b!important;box-shadow:0 0 0 2px rgba(208,2,27,.15)}
 </style>
 </head>
 <body>
@@ -95,36 +96,37 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <button role="tab" data-t="dth" aria-selected="false">사망<br><span class="hint">(치료 중 사망 포함)</span></button>
 </div>
 
+<p class="reqnote"><b class="req">*</b> 표시는 꼭 넣어야 하는 칸입니다. 빈칸이면 빨간 테두리로 알려 드립니다.</p>
 <div class="row2">
 <div><label class="f" for="v_name">피해자 성명 <span class="hint">안 넣어도 됨</span></label><input id="v_name" placeholder="예: 홍길동"></div>
 <div><label class="f" for="v_job">직업</label><input id="v_job" placeholder="예: 회사원, 자영업, 주부"></div>
 </div>
 <div class="row2">
-<div><label class="f" for="birth">생년월일</label><input type="date" id="birth" value="1985-03-15"></div>
-<div><label class="f" for="sex">성별 <span class="hint">여명 계산용</span></label><select id="sex"><option value="m">남자</option><option value="f">여자</option></select></div>
+<div><label class="f" for="birth">생년월일<b class="req" title="필수">*</b></label><input type="date" id="birth" value="1985-03-15"></div>
+<div><label class="f" for="sex">성별<b class="req" title="필수">*</b> <span class="hint">여명 계산용</span></label><select id="sex"><option value="m">남자</option><option value="f">여자</option></select></div>
 </div>
 <div class="row2">
-<div><label class="f" for="acc">사고일</label><input type="date" id="acc" value="2026-07-15"><div class="ageln" id="accAge"></div></div>
-<div id="lossBox" hidden><label class="f" for="loss"><span id="lossLbl">후유장해 진단일</span></label><input type="date" id="loss" value="2026-11-10"><div class="ageln" id="lossAge"></div></div>
+<div><label class="f" for="acc">사고일<b class="req" title="필수">*</b></label><input type="date" id="acc" value="2026-07-15"><div class="ageln" id="accAge"></div></div>
+<div id="lossBox" hidden><label class="f" for="loss"><span id="lossLbl">후유장해 진단일</span><b class="req" title="필수">*</b></label><input type="date" id="loss" value="2026-11-10"><div class="ageln" id="lossAge"></div></div>
 </div>
 <div class="row2">
 <div><label class="f" for="v_part">주상해 부위 <span class="hint">예: 요추 염좌, 우측 경골 골절</span></label><input id="v_part" placeholder="진단서의 주된 병명"></div>
 <div><label class="f" for="v_type">사고 유형</label><select id="v_type"><option>차 대 보행자</option><option>차 대 차</option><option>차 대 이륜차</option><option>차 대 자전거</option><option>차량 단독</option><option>기타</option></select></div>
 </div>
 <div class="row2">
-<div><label class="f" for="itype">소득 기준</label>
+<div><label class="f" for="itype">소득 기준<b class="req" title="필수">*</b></label>
 <select id="itype"><option value="real">급여·사업소득(실제 소득)</option><option value="house">가사종사자(일용임금)</option><option value="day">무직·학생·유아·연금생활자 등(일용임금)</option></select></div>
-<div id="incBox"><label class="f" for="inc">월평균 소득 <span class="hint">세후</span> <select id="v_ik" style="width:auto;padding:2px 6px;font-size:14px;margin-left:6px"><option>급여소득자</option><option>사업소득자</option></select></label><div class="unit"><input id="inc" inputmode="numeric" value="3,500,000"><span>원</span></div><p class="hint" style="margin:4px 0 0">농업 종사자는 <a href="data.html?from=injury#rural" target="_blank">자료실 농촌 일용노임</a>(새 창)에서 일당을 확인해 월 금액을 넣으세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다.</p></div>
+<div id="incBox"><label class="f" for="inc">월평균 소득<b class="req" title="필수">*</b> <span class="hint">세후</span> <select id="v_ik" style="width:auto;height:28px;padding:0 4px;font-size:13px;margin-left:6px;vertical-align:middle"><option>급여소득자</option><option>사업소득자</option></select></label><div class="unit"><input id="inc" inputmode="numeric" value="3,500,000"><span>원</span></div><p class="hint" style="margin:4px 0 0">농업 종사자는 <a href="data.html?from=injury#rural" target="_blank">자료실 농촌 일용노임</a>(새 창)에서 일당을 확인해 월 금액을 넣으세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다.</p></div>
 </div>
 <p class="hint" id="dayInfo" style="margin:4px 0 0"></p>
-<label class="f" for="fault">내 과실 비율</label>
+<label class="f" for="fault">내 과실 비율<b class="req" title="필수">*</b></label>
 <div class="unit"><input id="fault" inputmode="numeric" value="20"><span>%</span></div>
 <p class="hint" style="margin:4px 0 0">사고 유형별 과실비율은 손해보험협회 <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">과실비율 정보포털</a>(새 창)을 참고하세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다. 실제 과실은 사고 경위에 따라 달라질 수 있습니다.</p>
 
 <!-- 사망 -->
 <section id="p_dth" hidden>
 <h2>사망</h2>
-<label class="f" for="dtype">사망 형태</label>
+<label class="f" for="dtype">사망 형태<b class="req" title="필수">*</b></label>
 <select id="dtype"><option value="site">사체검안 (현장 사망)</option><option value="treat">사망진단 (치료 중 사망)</option></select>
 <p class="hint">위자료와 장례비는 약관에 정해진 금액이고, 상실수익액은 소득에서 생활비 1/3을 빼고 호프만계수를 곱해 계산합니다. 치료 중 사망이면 사망 위자료만 드리고, 사망 전까지의 치료비(직불치료비)·휴업손해·간병비를 더합니다(아래 부상 항목 칸에 넣으세요).</p>
 </section>
@@ -132,7 +134,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <!-- 부상 -->
 <section id="p_inj">
 <h2 id="injH">부상</h2>
-<label class="f" for="grade">상해등급</label>
+<label class="f" for="grade">상해등급<b class="req" title="필수">*</b></label>
 <select id="grade"></select><p class="hint" id="g1note" hidden style="margin:4px 0 0">치료 중 사망은 상해등급을 1급으로 적용합니다.</p>
 <details id="bdet"><summary>상해 병급 도우미 (상해가 2개 이상일 때)</summary>
 <p class="hint">상해마다 등급을 고르세요. 시행령 별표1 기준: 2급~11급 상해가 2개 이상 겹치고, 가장 높은 등급부터 아래 3등급 안(예: 2급이면 5급까지)에 다른 상해가 있으면 가장 높은 등급보다 한 등급 높은 금액을 적용합니다. 1급, 12~14급은 병급하지 않습니다.</p>
@@ -152,7 +154,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 </div>
 <div class="noDth"><label class="f" for="meals">입원 중 식대 끼니 수 <span class="hint">병원이 식사를 주지 않았거나 환자 요청으로 병원 식사를 이용하지 않은 경우만</span></label>
 <div class="unit"><input id="meals" inputmode="numeric" value="0"><span>끼</span></div></div>
-<label class="f" for="offDays">일하지 못한 날수(휴업일수)</label>
+<label class="f" for="offDays">일하지 못한 날수(휴업일수)<span class="req2" title="소득자는 필수">*</span></label>
 <div class="unit"><input id="offDays" inputmode="numeric" value="20"><span>일</span></div>
 <div class="info"><b>간병비</b>① 상해 1~5급으로 입원한 경우 1~2급 60일, 3~4급 30일, 5급 15일 한도 ② 같은 사고로 부모 중 1명이 사망하거나 1~5급 상해를 입은 7세 미만 자녀는 최대 60일 한도. 실제 입원기간, 1일 1인, 일용근로자 하루 임금 기준이며 ①②가 겹치면 많은 금액을 드립니다. 진단서·입원기록·가족관계증명서 등 증빙이 있어야 합니다.</div>
 <label class="f" style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="kid7" style="width:24px;min-height:24px;flex:none"> 7세 미만이고, 같은 사고로 부모 중 1명이 사망하거나 1~5급 상해를 입었습니다</label>
@@ -192,7 +194,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <!-- 후유장해 -->
 <section id="p_dis" hidden>
 <h2>② 후유장해 부분</h2>
-<label class="f" for="rate">노동능력상실률 <span class="hint">후유장해 진단서의 비율</span></label>
+<label class="f" for="rate">노동능력상실률<b class="req" title="필수">*</b> <span class="hint">후유장해 진단서의 비율</span></label>
 <div class="gline" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><div class="unit"><input id="rate" inputmode="decimal" value="15"><span>%</span></div><button class="btn" id="h_open" type="button" style="margin:0">장해 병산 도우미</button></div>
 <p class="hint" id="rateInfo" style="margin:4px 0 0">장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.</p>
 <div class="helper" id="h_box" hidden>
@@ -324,6 +326,11 @@ $('h_reset').addEventListener('click',()=>{periods=null;pRows=null;$('rate').rea
 $('h_close').addEventListener('click',()=>{$('h_box').hidden=true});
 
 let summaryText='';
+function needMark(){const vis=e=>e.offsetParent!==null;let miss=[];
+ ['birth','acc','loss','inc','fault','rate','offDays'].forEach(id=>{const e=$(id);if(!e)return;let need=vis(e)&&String(e.value).trim()==='';
+  if(id==='offDays')need=need&&$('itype').value!=='day';
+  e.classList.toggle('need',need);if(need)miss.push((document.querySelector('label[for='+id+']')||{}).textContent||id)});
+ return miss.map(s=>s.replace(/\*.*$/,'').replace(/\s+/g,' ').trim())}
 function ym(b,r){let m=(r.getFullYear()-b.getFullYear())*12+r.getMonth()-b.getMonth();if(r.getDate()<b.getDate())m--;return '만 '+Math.floor(m/12)+'세 '+(m%12)+'개월'}
 const jb=(w,a1,a2)=>{const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return w+a1;const j=(c-0xAC00)%28;return w+(j===0?a2:a1)};
 const jro=w=>{const c=w.charCodeAt(w.length-1);if(w==='(미입력)')return w+'으로';if(c<0xAC00||c>0xD7A3)return w+'(으)로';const j=(c-0xAC00)%28;return w+(j===0||j===8?'로':'으로')};
@@ -358,6 +365,7 @@ function calc(){
   const o=$('out'),b=d($('birth').value),a=d($('acc').value),f=Math.min(100,num($('fault').value))/100,day=$('itype').value!=='real',house=$('itype').value==='house';
   $('incBox').hidden=day;
   ['tx0','tx1','tx2','tx3'].forEach(id=>{const v=$(id).value;$(id+'s').textContent=String(v).includes('+')?'합계 '+won(msum(v))+'원':''});
+  const miss=needMark();if(miss.length){o.innerHTML='<div class="msg">꼭 넣어야 하는 칸이 비어 있습니다: '+miss.join(', ')+'</div>';return}
   if(!b||!a){o.innerHTML='<div class="msg">생년월일과 사고일을 넣어 주세요.</div>';return}
   const L=[];let total=0,act=0,note='';const add=(k,v)=>{L.push([k,v]);total+=v;if(k.startsWith('적극손해')||k.startsWith('간병비')||k.startsWith('기타손해배상금: 입원 중 식대'))act+=v};
   const dth=tab==='dth',treat=dth&&$('dtype').value==='treat';
