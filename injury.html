@@ -414,7 +414,7 @@ function calc(){
       const ps=periods||[{from:0,to:null,rate:num($('rate').value)}];
       const top0=Math.max(...ps.map(p=>p.rate));
       // 위자료용 환산 장해율: 영구장해 잔여기간(진단일~65세) 개월수 비율로 한시 구간 환산
-      let top=top0;if(ps.length>1&&M>0){let s=0;ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(t>p.from)s+=p.rate*(t-p.from)});top=Math.round(s/M*100)/100}
+      let top=top0;if((ps.length>1||ps.some(p=>p.to!==null))&&M>0){let s=0;ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(t>p.from)s+=p.rate*(t-p.from)});top=Math.round(s/M*100)/100}
       let lost=0,coefTxt=[];
       ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(p.from>=M)return;const c=Hc(t)-Hc(p.from);lost+=inc*p.rate/100*c;coefTxt.push(p.rate+'%×'+c.toFixed(4))});
       add('상실수익액('+won(inc)+'원 × '+coefTxt.join(' + ')+')',Math.floor(lost));
@@ -422,9 +422,9 @@ function calc(){
       if(top>=50){sol=Math.floor(($('nurse').checked?(ag<65?80000000:50000000):(ag<65?45000000:40000000))*top/100*0.85)}
       else{sol=0;for(const r of BAND)if(top>=r[0])sol=r[1]}
       const g=+$('grade').value;
-      add('위자료: 부상('+g+'급) '+won(injSol)+'원과 후유장해(상실률 '+top+'%'+(ps.length>1?', 개월수 비율 환산':'')+') '+won(sol)+'원 중 높은 금액',Math.max(injSol,sol));
+      add('위자료: 부상('+g+'급) '+won(injSol)+'원과 후유장해(상실률 '+top+'%'+((ps.length>1||ps.some(p=>p.to!==null))?', 개월수 비율 환산':'')+') '+won(sol)+'원 중 높은 금액',Math.max(injSol,sol));
       if($('nurse').checked){const ly=num($('lifeY').value);if(top0>=100&&ly>0){const LM=Math.floor(ly*12),c=Hc(LM),nn=+$('nurseN').value,wm=wage(l).mon;add('가정간호비(월 '+won(wm)+'원 × '+nn+'인 × 계수 '+c.toFixed(4)+', 여명 '+LM+'개월)',Math.floor(wm*nn*c))}else note+='가정간호비는 노동능력상실률 100%이고 기대여명이 있어야 계산합니다. '}
-      note+='상실수익액은 진단일부터 65세까지('+M+'개월) 호프만계수로 계산했습니다.'+(ps.length>1?' 장해가 기간별로 달라지는 경우 위자료는 각 기간의 장해율을 개월수 비율로 환산한 장해율('+top+'%)로 계산했습니다. 약관에 정해진 방법이 없어 당 법인 실무 기준(장해율 지속 월수기준)을 적용한 것입니다.':'');
+      note+='상실수익액은 진단일부터 65세까지('+M+'개월) 호프만계수로 계산했습니다.'+((ps.length>1||ps.some(p=>p.to!==null))?' 장해가 기간별로 달라지는 경우 위자료는 각 기간의 장해율을 개월수 비율로 환산한 장해율('+top+'%)로 계산했습니다. 약관에 정해진 방법이 없어 당 법인 실무 기준(장해율 지속 월수기준)을 적용한 것입니다.':'');
     }
   }
   const after0=Math.floor(total*(1-f)),after=Math.max(after0,act);const paid=(tab!=='dth'||treat)?msum($('tx0').value):0;
