@@ -126,6 +126,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <div id="incBox"><label class="f" for="inc">월평균 소득<b class="req" title="필수">*</b> <span class="hint">세후</span> <select id="v_ik" style="width:auto;height:28px;padding:0 4px;font-size:13px;margin-left:6px;vertical-align:middle"><option>급여소득자</option><option>사업소득자</option></select></label><div class="unit"><input id="inc" inputmode="numeric" value="3,500,000"><span>원</span></div><p class="hint" style="margin:4px 0 0">농업 종사자는 <a href="data.html?from=injury#rural" target="_blank">자료실 농촌 일용노임</a>(새 창)에서 일당을 확인해 월 금액을 넣으세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다.</p></div>
 </div>
 <p class="hint" id="dayInfo" style="margin:4px 0 0"></p>
+<div id="retBox" hidden><label class="f" for="ret">정년일 <span class="hint">급여소득자만. 정년 뒤 남은 취업가능기간은 일용임금으로 계산합니다. 정년이 없거나 모르면 비워 두세요.</span></label><input type="date" id="ret"></div>
 <label class="f" for="fault">내 과실 비율<b class="req" title="필수">*</b></label>
 <div class="unit"><input id="fault" inputmode="numeric" value="20"><span>%</span></div>
 <p class="hint" style="margin:4px 0 0">사고 유형별 과실비율은 손해보험협회 <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">과실비율 정보포털</a>(새 창)을 참고하세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다. 실제 과실은 사고 경위에 따라 달라질 수 있습니다.</p>
@@ -304,7 +305,7 @@ function ageLine(r,lbl){const b=d($('birth').value);if(!b||!r||r<b)return '';let
 function ageInfo(){$('accAge').textContent=ageLine(d($('acc').value),'사고일');$('lossAge').textContent=tab==='inj'?'':ageLine(d($('loss').value),tab==='dth'?'사망진단일':'장해진단일')}
 function autoLife(){ageInfo();if(lifeDirty)return;const b=d($('birth').value),r=d(tab==='inj'?$('acc').value:$('loss').value);if(!b||!r){return}const ag=Math.max(0,Math.min(100,age(b,r)));$('lifeY').value=LIFE[ag][$('sex').value==='m'?0:1]}
 $('lifeY').addEventListener('input',()=>{lifeDirty=!!$('lifeY').value});
-['v_name','v_job','v_part','v_type','v_ik'].forEach(i=>$(i).addEventListener('input',()=>calc()));
+['v_name','v_job','v_part','v_type','v_ik','ret'].forEach(i=>$(i).addEventListener('input',()=>calc()));
 $('acc').addEventListener('input',()=>{if(tab==='dth'&&$('dtype').value!=='treat')$('loss').value=$('acc').value});
 ['birth','acc','loss','sex'].forEach(i=>$(i).addEventListener('input',()=>{autoLife();calc()}));
 $('dtype').addEventListener('input',()=>{vis();calc()});$('nurse').addEventListener('input',vis);
@@ -332,7 +333,7 @@ $('h_use').addEventListener('click',()=>{const r=hCalc();if(!r)return;periods=r;
 $('h_reset').addEventListener('click',()=>{periods=null;pRows=null;$('rate').readOnly=false;$('rateInfo').textContent='장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.';calc()});
 $('h_close').addEventListener('click',()=>{$('h_box').hidden=true});
 
-let summaryText='';
+let summaryText='',WM=0,RET=null;const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 function needMark(){const vis=e=>e.offsetParent!==null;let miss=[];
  ['birth','acc','loss','inc','fault','rate','offDays'].forEach(id=>{const e=$(id);if(!e)return;let need=vis(e)&&String(e.value).trim()==='';
   if(id==='offDays')need=need&&$('itype').value!=='day';
@@ -360,7 +361,7 @@ function setBlock(f,a,house,day){
   if(dth&&!treat)S.push(`피해자는 사고일 ${$('acc').value}(당시 ${ym(b,a)}) 현장 사망(사체검안)한 것으로 설정되었습니다.`);
   if(treat&&l)S.push(`피해자는 사고일 ${$('acc').value}(당시 ${ym(b,a)})이고, 사망진단일 ${$('loss').value}(당시 ${ym(b,l)})로 설정되었습니다.`);
   const off=num($('offDays').value),noOff=dth&&!treat;
-  const base=day?`${jro(house?'가사종사자':'무직·학생 등')} 월 기초소득은 약관의 일용임금 ${won(w.mon)}원(${w.date} 기준)으로 설정하였`:`${$('v_ik').value}로 월 기초소득은 ${$('inc').value}원으로 설정하였`;
+  const base=day?`${jro(house?'가사종사자':'무직·학생 등')} 월 기초소득은 약관의 일용임금 ${won(w.mon)}원(${w.date} 기준)으로 설정하였`:`${$('v_ik').value}로 월 기초소득은 ${$('inc').value}원${tab==='inj'||!RET?'':RET.lowInc?'(일용임금보다 적어 일용임금 월 '+won(RET.wm)+'원 적용)':RET.rt&&RET.RM<RET.M?'('+(RET.rtAuto?'65세':'정년')+' '+ymd(RET.rt)+'까지, 그 후는 일용임금 월 '+won(RET.wm)+'원)':''}으로 설정하였`;
   const tail=noOff?'습니다.':(day&&!house?'으며, 휴업손해는 약관상 인정되지 않습니다.':`고, 휴업손해 대상기간은 ${off}일로 설정하였습니다.`);
   S.push(`피해자의 직업은 ${job}이고, `+base+tail);
   S.push(`사고발생원인은 ${$('v_type').value} 사고이고, 과실비율은 ${Math.round(f*100)}%로 설정하였습니다.`);
@@ -371,7 +372,7 @@ function setBlock(f,a,house,day){
 }
 function calc(){
   const o=$('out'),b=d($('birth').value),a=d($('acc').value),f=Math.min(100,num($('fault').value))/100,day=$('itype').value!=='real',house=$('itype').value==='house';
-  $('incBox').hidden=day;
+  $('incBox').hidden=day;$('retBox').hidden=day||tab==='inj'||$('v_ik').value!=='급여소득자';
   ['tx0','tx1','tx2','tx3'].forEach(id=>{const v=$(id).value;$(id+'s').textContent=String(v).includes('+')?'합계 '+won(msum(v))+'원':''});
   const miss=needMark();if(miss.length){o.innerHTML='<div class="msg">꼭 넣어야 하는 칸이 비어 있습니다: '+miss.join(', ')+'</div>';return}
   if(!b||!a){o.innerHTML='<div class="msg">생년월일과 사고일을 넣어 주세요.</div>';return}
@@ -409,14 +410,23 @@ function calc(){
   }else{
     const l=d($('loss').value);if(!l){o.innerHTML='<div class="msg">'+$('lossLbl').textContent+'을 넣어 주세요.</div>';return}
     const ag=age(b,l);
-    if(ag<19||ag>=62){o.innerHTML=`<div class="k">${tab==='dis'?'후유장해':'사망'} 보험금</div><div class="msg">${ag<19?'19세 미만':'62세 이상'}은 개별적인 판단이 필요합니다.</div><p class="hint">취업 시기, 정년, 가동기간 계산이 사람마다 달라 계산기로 어림하기 어렵습니다. 아래 상담을 이용해 주세요.</p>`;summaryText=`나이 ${ag}세 - 개별 판단 필요`;return}
-    const M=months(l,new Date(b.getFullYear()+65,b.getMonth(),b.getDate()));
+    if(ag<19){o.innerHTML=`<div class="k">${tab==='dis'?'후유장해':'사망'} 보험금</div><div class="msg">19세 미만은 개별적인 판단이 필요합니다.</div><p class="hint">취업 시기, 정년, 가동기간 계산이 사람마다 달라 계산기로 어림하기 어렵습니다. 아래 상담을 이용해 주세요.</p>`;summaryText=`나이 ${ag}세 - 개별 판단 필요`;return}
+    let M=ag>=62?(ag<67?36:ag<76?24:12):months(l,new Date(b.getFullYear()+65,b.getMonth(),b.getDate()));
+    if(tab==='dis'&&ag>=62){const LM=Math.floor(num($('lifeY').value)*12);if(LM>0&&LM<M)M=LM}
+    WM=M;
     const w=wage(l);const inc=day?w.mon:num($('inc').value);
+    const hasPerm=tab==='dth'||!periods||periods[periods.length-1].to===null;
+    let rt=(!day&&$('v_ik').value==='급여소득자')?d($('ret').value):null,rtAuto=false;
+    if(!rt&&!day&&ag>=62&&hasPerm){rt=new Date(b.getFullYear()+65,b.getMonth(),b.getDate());rtAuto=true}
+    let RM=rt?Math.min(M,months(l,rt)):M; // 정년까지 개월
+    const lowInc=!day&&inc<=w.mon&&hasPerm;if(lowInc)RM=0;
+    RET={rt,RM,M,wm:w.mon,rtAuto,lowInc};
+    const seg=(from,to,fn)=>{const cuts=[from,to];if(RM>from&&RM<to)cuts.splice(1,0,RM);let s=0,tx=[];for(let i=0;i<cuts.length-1;i++){const a1=cuts[i],b1=cuts[i+1],c=Hc(b1)-Hc(a1),mi=a1<RM?inc:w.mon;s+=Math.floor(fn(mi,c));tx.push({mi,c})}return {s,tx}};
     if(tab==='dth'){
       if(treat)injPart();
       add('사망 위자료('+(ag<65?'65세 미만':'65세 이상')+')',ag<65?80000000:50000000);
-      add('장례비',5000000);
-      const c=Hc(M);add('상실수익액('+won(inc)+'원 × 2/3 × 계수 '+c.toFixed(4)+')',Math.floor(inc*(2/3)*c));
+      add('장례비',5000000);note+=(ag>=62?'상실수익액은 약관의 62세 이상 취업가능월수('+M+'개월) 동안 계산했습니다.':'상실수익액은 사망일부터 65세까지('+M+'개월) 계산했습니다.')+(lowInc?' 실제 소득이 일용임금보다 적어 전 기간 일용임금(월 '+won(w.mon)+'원)으로 계산했습니다.':rt&&RM<M?' '+(rtAuto?'정년을 정하지 않아 65세가 되는 날('+ymd(rt)+')':'정년('+ymd(rt)+')')+'까지 '+RM+'개월은 실제 소득, 남은 '+(M-RM)+'개월은 일용임금(월 '+won(w.mon)+'원)으로 계산했습니다.':'')+' ';
+      const r=seg(0,M,(mi,c)=>mi*(2/3)*c);add('상실수익액('+r.tx.map(x=>won(x.mi)+'원 × 2/3 × '+x.c.toFixed(4)).join(' + ')+')',Math.floor(r.s));
     }else{
       injPart();
       const ps=periods||[{from:0,to:null,rate:num($('rate').value)}];
@@ -424,15 +434,15 @@ function calc(){
       // 위자료용 환산 장해율: 영구장해 잔여기간(진단일~65세) 개월수 비율로 한시 구간 환산
       let top=top0;if((ps.length>1||ps.some(p=>p.to!==null))&&M>0){let s=0;ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(t>p.from)s+=p.rate*(t-p.from)});top=Math.round(s/M*100)/100}
       let lost=0,coefTxt=[];
-      ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(p.from>=M)return;const c=Hc(t)-Hc(p.from);lost+=inc*p.rate/100*c;coefTxt.push(p.rate+'%×'+c.toFixed(4))});
-      add('상실수익액('+won(inc)+'원 × '+coefTxt.join(' + ')+')',Math.floor(lost));
+      ps.forEach(p=>{const t=p.to===null?M:Math.min(p.to,M);if(p.from>=M)return;const r=seg(p.from,t,(mi,c)=>mi*p.rate/100*c);lost+=r.s;r.tx.forEach(x=>coefTxt.push(won(x.mi)+'원×'+p.rate+'%×'+x.c.toFixed(4)))});
+      add('상실수익액('+coefTxt.join(' + ')+')',Math.floor(lost));
       let sol;
       if(top>=50){sol=Math.floor(($('nurse').checked?(ag<65?80000000:50000000):(ag<65?45000000:40000000))*top/100*0.85)}
       else{sol=0;for(const r of BAND)if(top>=r[0])sol=r[1]}
       const g=+$('grade').value;
       add('위자료: 부상('+g+'급) '+won(injSol)+'원과 후유장해(상실률 '+top+'%'+((ps.length>1||ps.some(p=>p.to!==null))?', 개월수 비율 환산':'')+') '+won(sol)+'원 중 높은 금액',Math.max(injSol,sol));
       if($('nurse').checked){const ly=num($('lifeY').value);if(top0>=100&&ly>0){const LM=Math.floor(ly*12),c=Hc(LM),nn=+$('nurseN').value,wm=wage(l).mon;add('가정간호비(월 '+won(wm)+'원 × '+nn+'인 × 계수 '+c.toFixed(4)+', 여명 '+LM+'개월)',Math.floor(wm*nn*c))}else note+='가정간호비는 노동능력상실률 100%이고 기대여명이 있어야 계산합니다. '}
-      note+='상실수익액은 진단일부터 65세까지('+M+'개월) 호프만계수로 계산했습니다.'+((ps.length>1||ps.some(p=>p.to!==null))?' 장해가 기간별로 달라지는 경우 위자료는 각 기간의 장해율을 개월수 비율로 환산한 장해율('+top+'%)로 계산했습니다. 약관에 정해진 방법이 없어 당 법인 실무 기준(장해율 지속 월수기준)을 적용한 것입니다.':'');
+      note+=(ag>=62?'상실수익액은 약관의 62세 이상 취업가능월수('+M+'개월) 동안 호프만계수로 계산했습니다.':'상실수익액은 진단일부터 65세까지('+M+'개월) 호프만계수로 계산했습니다.')+(lowInc?' 실제 소득이 일용임금보다 적어 전 기간 일용임금(월 '+won(w.mon)+'원)으로 계산했습니다.':rt&&RM<M?' '+(rtAuto?'정년을 정하지 않아 65세가 되는 날('+ymd(rt)+')':'정년('+ymd(rt)+')')+'까지 '+RM+'개월은 실제 소득, 남은 '+(M-RM)+'개월은 일용임금(월 '+won(w.mon)+'원)으로 계산했습니다.':'')+((ps.length>1||ps.some(p=>p.to!==null))?' 장해가 기간별로 달라지는 경우 위자료는 각 기간의 장해율을 개월수 비율로 환산한 장해율('+top+'%)로 계산했습니다. 약관에 정해진 방법이 없어 당 법인 실무 기준(장해율 지속 월수기준)을 적용한 것입니다.':'');
     }
   }
   const after0=Math.floor(total*(1-f)),after=Math.max(after0,act);const paid=(tab!=='dth'||treat)?msum($('tx0').value):0;
