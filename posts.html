@@ -43,6 +43,7 @@ article p{margin:8px 0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tags a{font-size:14px;color:var(--ink);text-decoration:none;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px}.tags a.on{background:var(--red);color:#fff;border-color:var(--red)}
 .tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:16px}.tb th,.tb td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}.tb th{background:var(--soft);border-bottom:2px solid var(--ink)}
 .calcbtn{display:block;margin:18px 0;padding:14px;border-radius:12px;background:var(--red);color:#fff;font-weight:900;text-align:center;text-decoration:none;font-size:18px}
+.fig{margin:12px 0}.fig img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}.fig figcaption{font-size:14px;color:var(--mute);margin-top:4px}.fig figcaption span{font-size:13px}
 .contact{margin-top:26px;border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
 .contact b{font-size:18px}
 footer{margin-top:30px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
@@ -64,6 +65,26 @@ footer{margin-top:30px;font-size:13px;color:var(--mute);border-top:1px solid var
 const CATS=[['car','교통사고'],['fire','화재'],['leak','누수'],['choose','소비자선임권']];
 /* 글 추가: 같은 모양으로 한 개씩 넣습니다. date=블로그 발행일 */
 const POSTS=[
+{id:'224499553110',cat:'leak',date:'2026-12-01',title:'[누수 보상 1] 아랫집에 물이 샜다면, 누가 무엇을 얼마나 물어 주나',url:'https://blog.naver.com/ad330/224499553110',tags:['누수','아파트누수','누수보상','아랫집누수','누수피해','누수책임','일상생활배상책임보험','손해방지비용','일위대가','누수손해사정','손해배상','하나로종합손해사정법인'],body:`
+<p class="note">아랫집 천장에 물이 번졌다면, 원칙적으로 물이 새어 나온 집을 점유하는 사람(세입자 포함)이 먼저 배상하고, 원인이 공용배관이면 관리주체 쪽 책임이 됩니다. 배상 범위는 "사고 직전 상태로 되돌리는 데 드는 비용"이 기준입니다. 가해 쪽이 일상생활배상책임보험에 가입되어 있다면 대부분 보험으로 처리됩니다.</p>
+<h3>1. 책임은 누구에게 있나</h3>
+<p>누수는 민법 제758조의 '공작물의 하자'로 다뤄지는 경우가 많습니다. 배관이 낡거나 파손되어 물이 샜다면 그 집을 점유하는 사람이 1차로 책임지고, 점유자가 필요한 주의를 다했다면 소유자가 책임집니다. 그래서 세입자가 사는 집에서 물이 샜을 때는 세입자와 집주인이 함께 거론됩니다.</p>
+<p>원인이 아파트 공용배관(세대를 지나는 수직 배관 등)이라면 이야기가 달라집니다. 이 경우 관리주체나 입주자대표회의 쪽 책임이 되고, 아파트 단체보험으로 처리되기도 합니다.</p>
+<p>그래서 가장 먼저 할 일은 누수 원인과 위치를 정확히 확인하는 것입니다.</p>
+<h3>2. 무엇을 배상받나</h3>
+<ul><li><b>천장·벽 복구</b> : 석고보드, 도배, 도장 (젖은 부분만이냐 한 면 전체냐)</li><li><b>바닥 복구</b> : 장판, 마루 (마루 들뜸 범위, 같은 자재 단종 여부)</li><li><b>가재도구</b> : 가구, 가전, 의류 (사고 당시 가액, 감가 적용)</li><li><b>부대비용</b> : 철거·폐기물·건조 비용 (견적서에 빠지기 쉬움)</li><li><b>임시 거주비</b> : 공사 중 거주가 어려운 경우 (필요성과 기간 입증)</li></ul>
+<h3>3. 손해액은 어떻게 계산하나</h3>
+<p>아파트 거실 천장 69㎡가 젖고 도배가 들뜬 사례를 가정해 보겠습니다.<br>해당 면적 복구에 소요되는 석고보드, 벽지, 잡자재 비용과 도배공 노무비 및 철거·폐기물 처리를 합해 복구비를 계산합니다. 손해사정에서는 이 항목들을 일위대가표로 하나씩 산출합니다.</p>
+<figure class="fig"><a href="img/leak1-ilwi.png" target="_blank" rel="noopener"><img src="img/leak1-ilwi.png" alt="천장 68.7㎡ 복구 일위대가표 예시"></a><figcaption>▲ 천장 68.7㎡ 복구 일위대가표 예시 (석고보드·도배·잡자재·노무비)<br><span>그림을 누르면 크게 볼 수 있습니다.</span></figcaption></figure>
+<h3>4. 보험으로 처리될까</h3>
+<p>가해 세대가 일상생활배상책임보험(일배책)에 가입되어 있다면 이 보험이 피해 세대의 손해를 보상합니다.</p>
+<p>다만 약관이 정한 "보험의 대상이 되는 주택"의 기준이 가입 시기(2020년 4월 약관 개정 전후)에 따라 다르므로, 증권에 적힌 주소와 실제 사고 주택이 일치하는지 꼭 확인해야 합니다.</p>
+<p>가해 세대 자신의 배관 수리비는 원칙적으로 배상책임보험의 보상 대상이 아니나, 손해방지비용으로 보상받을 수 있습니다.</p>
+<h3>5. 가해세대 자신의 배관 수리비는 손해방지비용으로 처리</h3>
+<p>가해 세대 자신의 배관 수리비는 배상금 자체는 아니지만, 아랫집 피해가 더 커지는 것을 막기 위해 들인 누수 탐지나 긴급 차단 수리 비용은 손해방지비용(상법 제680조)으로 보상받을 수 있습니다.</p>
+<h3>6. 피해 세대가 지금 할 일</h3>
+<ol><li>사진과 동영상을 날짜가 보이게 남깁니다(천장, 바닥, 젖은 물건).</li><li>관리사무소에 알리고 누수 원인 확인을 요청합니다.</li><li>윗집에 보험 가입 여부를 묻고 사고 접수를 부탁합니다.</li><li>복구 견적서는 항목별 단가와 면적이 나오게 받습니다.</li><li>젖은 물건은 버리기 전에 사진을 찍어 둡니다.</li><li>계약자 선임권으로 보험회사의 비용으로 손해사정 서비스를 받을 수 있습니다.</li></ol>
+<p>보험사 손해사정 결과가 납득되지 않으면, 피해자도 별도로 손해사정사를 선임해 손해액을 다시 산정받을 수 있습니다. 이 선임권은 다음 시리즈에서 자세히 다루겠습니다.</p>`},
 {id:'224499766028',cat:'car',date:'2026-12-01',title:'[격락손해 1] 자동차 격락손해, 내 차도 보상받을 수 있을까?',url:'https://blog.naver.com/ad330/224499766028',calc:['calc.html','격락손해 계산기로 내 차 계산해 보기'],tags:['격락손해','자동차격락손해','시세하락손해','격락손해계산','격락손해보상','중고차감가','사고차감가','교환가치하락','대물보상','법원감정','격락손해산정프로그램','하나로종합손해사정법인'],body:`
 <h3>1. 격락손해의 의미</h3>
 <p>격락손해란 사고로 파손된 자동차를 수리하였음에도 사고 이전의 교환가치를 회복하지 못함으로써 발생하는 손해로, 수리비와는 별개의 손해입니다.</p>
@@ -121,7 +142,7 @@ function show(){
   $('toc').innerHTML=CATS.map(c=>`<a href="#${c[0]}" aria-current="${c[0]===cat}">${c[1]} (${POSTS.filter(p=>p.cat===c[0]).length})</a>`).join('');
   const name=CATS.find(c=>c[0]===cat)[1],p=POSTS.find(x=>x.id===pid);
   if(p){$('main').innerHTML=`<a class="back" href="#${cat}">← ${name} 글 목록</a><article><h2>${p.title}</h2><div class="meta">${p.date} · ${name}</div>${tg(p.tags)}${p.body}${p.calc?`<a class="calcbtn" href="${p.calc[0]}">${p.calc[1]} →</a>`:''}<p class="src">블로그 원문: <a href="${p.url}" target="_blank" rel="noopener">네이버 블로그에서 보기</a></p>${tg(p.tags)}</article>`;document.title=p.title;scrollTo(0,0);return}
-  const list=POSTS.filter(x=>x.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
+  const list=POSTS.filter(x=>x.cat===cat).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   $('main').innerHTML=list.length?`<ul class="list">${list.map(x=>`<li><a href="#${cat}/${x.id}"><b>${x.title}</b><span>${x.date}${x.tags?' · '+x.tags.slice(0,4).map(t=>'#'+t).join(' '):''}</span></a></li>`).join('')}</ul>`:`<div class="soon">${name} 글은 곧 올라옵니다.</div>`;
 }
 addEventListener('hashchange',show);show();
