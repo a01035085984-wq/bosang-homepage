@@ -417,9 +417,9 @@ function calc(){
     const w=wage(l);const inc=day?w.mon:num($('inc').value);
     const hasPerm=tab==='dth'||!periods||periods[periods.length-1].to===null;
     let rt=(!day&&$('v_ik').value==='급여소득자')?d($('ret').value):null,rtAuto=false;
-    if(!rt&&!day&&ag>=62&&hasPerm){rt=new Date(b.getFullYear()+65,b.getMonth(),b.getDate());rtAuto=true}
+    if(!rt&&!day&&ag>=62){rt=new Date(b.getFullYear()+65,b.getMonth(),b.getDate());rtAuto=true}
     let RM=rt?Math.min(M,months(l,rt)):M; // 정년까지 개월
-    const lowInc=!day&&inc<=w.mon&&hasPerm;if(lowInc)RM=0;
+    const lowInc=!day&&inc<=w.mon;if(lowInc)RM=0;
     RET={rt,RM,M,wm:w.mon,rtAuto,lowInc};
     const seg=(from,to,fn)=>{const cuts=[from,to];if(RM>from&&RM<to)cuts.splice(1,0,RM);let s=0,tx=[];for(let i=0;i<cuts.length-1;i++){const a1=cuts[i],b1=cuts[i+1],c=Hc(b1)-Hc(a1),mi=a1<RM?inc:w.mon;s+=Math.floor(fn(mi,c));tx.push({mi,c})}return {s,tx}};
     if(tab==='dth'){
