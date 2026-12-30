@@ -181,7 +181,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <label class="f" for="c_mail">이메일 <span class="hint">회신받으실 주소(선택)</span></label><input id="c_mail" type="email" autocomplete="email">
 <label class="f" for="c_msg">문의 내용</label><textarea id="c_msg" rows="4"></textarea>
 <label class="f">함께 보내는 계산 내용</label><pre class="sum" id="c_sum"></pre>
-<div class="agree"><label><input type="checkbox" id="c_ok"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br><span class="hint">수집 항목: 이름, 연락처, 차량번호, 사고일, 이메일, 문의 내용. 목적: 격락손해 상담 및 회신. 보유 기간: 상담 종료 후 1년. 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</span></span></label></div>
+<div class="agree"><label><input type="checkbox" id="c_ok"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br><span class="hint">수집 항목: 이름, 연락처, 차량번호, 사고일, 이메일, 문의 내용, 계산기에 입력한 내용(차량가액·수리비·등록일·주행거리·수리 부위 등)과 계산 결과. 목적: 격락손해 상담 및 회신. 보유 기간: 상담 종료 후 1년. 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</span></span></label></div>
 <div class="btns"><button class="btn main" type="submit" id="c_send">신청하기</button><button class="btn" type="button" id="c_cancel">닫기</button></div>
 <div class="cmsg" id="c_res" aria-live="polite"></div>
 </form>
@@ -276,20 +276,27 @@ $('g_close').addEventListener('click',()=>{$('g_box').hidden=true});
 const MAIL='sago1472@hanmail.net';
 let lastTab='손해액';
 tabs.forEach(([t])=>t.addEventListener('click',()=>{lastTab=t.id==='t1'?'보험금':'손해액'}));
-function summary(){
-  if(lastTab==='보험금'){return `[보험금(보험약관 기준)]\n출고일 ${$('a_reg').value} / 사고일 ${$('a_acc').value}\n사고 직전 차량가액 ${$('a_val').value}원 / 수리비 ${$('a_rep').value}원\n결과: ${$('a_out').innerText.replace(/\n+/g,' ')}`}
-  const parts=Object.entries(st).filter(([,x])=>x).map(([k,x])=>{const [i,sd]=k.split('|');return P[i][0]+(sd?'('+sd+')':'')+' '+(x==='X'?'교환':'판금')});
-  return `[손해액(중고자동차 가격조사·산정기준서)]\n원산지 ${$('b_org').selectedOptions[0].text} / 등급 ${$('b_grade').selectedOptions[0].text} / 사고 직전 차량가격 ${$('b_val').value}만원\n최초등록일 ${$('k_reg').value} / 사고일 ${$('k_acc').value}\n${kmText}\n수리 부위: ${parts.join(', ')||'없음'}\n결과: ${$('b_out').innerText.replace(/\n+/g,' ')}`;
+function buildReport(){
+  const v=id=>String($(id).value||'').trim(),txt=id=>{const o=$(id),k=o.querySelector('.k'),bg=o.querySelector('.big'),li=[...o.querySelectorAll('.steps li')];if(!bg&&!li.length)return o.innerText.replace(/\n+/g,' ').trim();const ms=o.querySelector('.msg');return [k&&bg?k.textContent+': '+bg.textContent:(k?k.textContent:'')+(ms?' - '+ms.textContent:''),...li.map(x=>{const bb=x.querySelector('b');return (bb?x.textContent.replace(bb.textContent,'').trim()+': '+bb.textContent:x.textContent)})].filter(Boolean).join(' / ')},S=[],add=(k,arr)=>{const x=arr.filter(Boolean);if(x.length)S.push([k,x])};
+  add('[1] 신청인',['이름 '+(v('c_name')||'-'),'연락처 '+(v('c_tel')||'-'),v('c_car')&&'차량번호 '+v('c_car'),v('c_date')&&'사고일 '+v('c_date'),v('c_mail')&&'이메일 '+v('c_mail'),v('c_msg')&&'문의 내용: '+v('c_msg'),'마지막으로 본 화면: '+(lastTab==='보험금'?'보험금(보험약관 기준)':'손해액(가격조사·산정기준서)')]);
+  add('[2] 보험금(보험약관 기준) 입력',['출고일(최초등록일) '+(v('a_reg')||'(미입력)'),'사고일 '+(v('a_acc')||'(미입력)'),'사고 직전 차량가액 '+(v('a_val')?v('a_val')+'원':'(미입력)'),'수리비 '+(v('a_rep')?v('a_rep')+'원':'(미입력)')]);
+  add('[2-1] 보험금 결과',[txt('a_out')||'(결과 없음)']);
+  const parts=Object.entries(st).filter(([,x])=>x).map(([k,x])=>{const [i,sd]=k.split('|');return P[i][0]+(sd?'('+sd+')':'')+' '+(x==='X'?'교환':'판금')+' ['+GRP[P[i][1]]+']'});
+  add('[3] 손해액(가격조사·산정기준서) 입력',['원산지 '+$('b_org').selectedOptions[0].text,'차량 등급 '+$('b_grade').selectedOptions[0].text,'사고 직전 차량가격 '+(v('b_val')?v('b_val')+'만원':'(미입력)'),'최초등록일 '+(v('k_reg')||'(미입력)'),'사고일 '+(v('k_acc')||'(미입력)'),(typeof kmText==='string'&&kmText)?kmText.replace(/\n+/g,' '):'주행거리 '+(v('k_km')?v('k_km')+'km':'(미입력)')]);
+  add('[4] 수리 부위 ('+parts.length+'곳)',parts.length?parts:['표시 없음']);
+  add('[5] 손해액 결과',[txt('b_out')||'(결과 없음)']);
+  const chk=[];[['a_reg','보험금: 출고일'],['a_acc','보험금: 사고일'],['a_val','보험금: 차량가액'],['a_rep','보험금: 수리비'],['b_val','손해액: 차량가격'],['k_reg','손해액: 최초등록일'],['k_acc','손해액: 사고일'],['k_km','손해액: 주행거리']].forEach(([id,n])=>{if(!v(id))chk.push(n+' 비어 있음')});
+  if(!parts.length)chk.push('수리 부위 표시 없음');if(!v('c_car'))chk.push('차량번호 없음');
+  add('[6] 확인할 점',chk.length?chk:['없음']);
+  return {txt:S.map(s=>s[0]+'\n'+s[1].map(x=>'- '+x).join('\n')).join('\n\n'),fields:Object.fromEntries(S.map(s=>[s[0],s[1].join(' / ')]))};
 }
-$('c_open').addEventListener('click',()=>{$('c_sum').textContent=summary();$('consult').hidden=false;$('consult').scrollIntoView({behavior:'smooth'})});
+$('c_open').addEventListener('click',()=>{$('c_sum').textContent=buildReport().txt;$('consult').hidden=false;$('consult').scrollIntoView({behavior:'smooth'})});
 $('c_cancel').addEventListener('click',()=>{$('consult').hidden=true});
 $('c_form').addEventListener('submit',async e=>{
   e.preventDefault();const r=$('c_res');
   if(!$('c_name').value.trim()||!$('c_tel').value.trim()){r.textContent='이름과 연락처를 넣어 주세요.';return}
   if(!$('c_ok').checked){r.textContent='개인정보 수집·이용 동의에 체크해 주세요.';return}
-  const data={_cc:'a01035085984@gmail.com',_subject:'[격락손해 계산기] 상담 신청 - '+$('c_name').value,_template:'box',_captcha:'false',
-    이름:$('c_name').value,연락처:$('c_tel').value,차량번호:$('c_car').value,사고일:$('c_date').value,
-    이메일:$('c_mail').value,문의내용:$('c_msg').value,계산내용:$('c_sum').textContent,개인정보동의:'동의함'};
+  const R=buildReport();$('c_sum').textContent=R.txt;const data=Object.assign({_cc:'a01035085984@gmail.com',_subject:'[격락손해 계산기] 상담 신청 - '+$('c_name').value,_template:'table',_captcha:'false'},R.fields,{개인정보동의:'동의함'});
   if($('c_mail').value)data._replyto=$('c_mail').value;
   $('c_send').disabled=true;r.textContent='보내는 중입니다. 1분쯤 걸릴 수 있으니 창을 닫지 말고 기다려 주세요.';
   try{const res=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});

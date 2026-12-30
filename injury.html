@@ -109,12 +109,12 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <div><label class="f" for="v_job">직업</label><input id="v_job" placeholder="예: 회사원, 자영업, 주부"></div>
 </div>
 <div class="row2">
-<div><label class="f" for="birth">생년월일<b class="req" title="필수">*</b></label><input type="date" id="birth" value="1985-03-15"></div>
+<div><label class="f" for="birth">생년월일<b class="req" title="필수">*</b></label><input type="date" id="birth" value=""></div>
 <div><label class="f" for="sex">성별<b class="req" title="필수">*</b> <span class="hint">여명 계산용</span></label><select id="sex"><option value="m">남자</option><option value="f">여자</option></select></div>
 </div>
 <div class="row2">
-<div><label class="f" for="acc">사고일<b class="req" title="필수">*</b></label><input type="date" id="acc" value="2026-07-15"><div class="ageln" id="accAge"></div></div>
-<div id="lossBox" hidden><label class="f" for="loss"><span id="lossLbl">후유장해 진단일</span><b class="req" title="필수">*</b></label><input type="date" id="loss" value="2026-11-10"><div class="ageln" id="lossAge"></div></div>
+<div><label class="f" for="acc">사고일<b class="req" title="필수">*</b></label><input type="date" id="acc" value=""><div class="ageln" id="accAge"></div></div>
+<div id="lossBox" hidden><label class="f" for="loss"><span id="lossLbl">후유장해 진단일</span><b class="req" title="필수">*</b></label><input type="date" id="loss" value=""><div class="ageln" id="lossAge"></div></div>
 </div>
 <div class="row2">
 <div><label class="f" for="v_part">주상해 부위 <span class="hint">예: 요추 염좌, 우측 경골 골절</span></label><input id="v_part" placeholder="진단서의 주된 병명"></div>
@@ -123,12 +123,12 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <div class="row2">
 <div><label class="f" for="itype">소득 기준<b class="req" title="필수">*</b></label>
 <select id="itype"><option value="real">급여·사업소득(실제 소득)</option><option value="house">가사종사자(일용임금)</option><option value="day">무직·학생·유아·연금생활자 등(일용임금)</option></select></div>
-<div id="incBox"><label class="f" for="inc">월평균 소득<b class="req" title="필수">*</b> <span class="hint">세후</span> <select id="v_ik" style="width:auto;height:28px;padding:0 4px;font-size:13px;margin-left:6px;vertical-align:middle"><option>급여소득자</option><option>사업소득자</option></select></label><div class="unit"><input id="inc" inputmode="numeric" value="3,500,000"><span>원</span></div><p class="hint" style="margin:4px 0 0">농업 종사자는 <a href="data.html?from=injury#rural" target="_blank">자료실 농촌 일용노임</a>(새 창)에서 일당을 확인해 월 금액을 넣으세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다.</p></div>
+<div id="incBox"><label class="f" for="inc">월평균 소득<b class="req" title="필수">*</b> <span class="hint">세후</span> <select id="v_ik" style="width:auto;height:28px;padding:0 4px;font-size:13px;margin-left:6px;vertical-align:middle"><option>급여소득자</option><option>사업소득자</option></select></label><div class="unit"><input id="inc" inputmode="numeric" value=""><span>원</span></div><p class="hint" style="margin:4px 0 0">농업 종사자는 <a href="data.html?from=injury#rural" target="_blank">자료실 농촌 일용노임</a>(새 창)에서 일당을 확인해 월 금액을 넣으세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다.</p></div>
 </div>
 <p class="hint" id="dayInfo" style="margin:4px 0 0"></p>
 <div id="retBox" hidden><label class="f" for="ret">정년일 <span class="hint">급여소득자만. 정년 뒤 남은 취업가능기간은 일용임금으로 계산합니다. 정년이 없거나 모르면 비워 두세요.</span></label><input type="date" id="ret"></div>
 <label class="f" for="fault">내 과실 비율<b class="req" title="필수">*</b></label>
-<div class="unit"><input id="fault" inputmode="numeric" value="20"><span>%</span></div>
+<div class="unit"><input id="fault" inputmode="numeric" value=""><span>%</span></div>
 <p class="hint" style="margin:4px 0 0">사고 유형별 과실비율은 손해보험협회 <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">과실비율 정보포털</a>(새 창)을 참고하세요. 확인 후 그 창을 닫으면 이 계산기로 돌아옵니다. 실제 과실은 사고 경위에 따라 달라질 수 있습니다.</p>
 
 <!-- 사망 -->
@@ -203,7 +203,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <section id="p_dis" hidden>
 <h2>② 후유장해 부분</h2>
 <label class="f" for="rate">노동능력상실률<b class="req" title="필수">*</b> <span class="hint">후유장해 진단서의 비율</span></label>
-<div class="gline" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><div class="unit"><input id="rate" inputmode="decimal" value="15"><span>%</span></div><button class="btn" id="h_open" type="button" style="margin:0">장해 병산 도우미</button></div>
+<div class="gline" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><div class="unit"><input id="rate" inputmode="decimal" value=""><span>%</span></div><button class="btn" id="h_open" type="button" style="margin:0">장해 병산 도우미</button></div>
 <p class="hint" id="rateInfo" style="margin:4px 0 0">장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.</p>
 <div class="helper" id="h_box" hidden>
 <b>장해 병산 도우미</b>
@@ -251,7 +251,7 @@ footer{margin-top:18px;font-size:13px;color:var(--mute)}
 <label class="f" for="c_mail">이메일 <span class="hint">회신받으실 주소(선택)</span></label><input id="c_mail" type="email" autocomplete="email">
 <label class="f" for="c_msg">문의 내용</label><textarea id="c_msg" rows="4"></textarea>
 <label class="f">함께 보내는 계산 내용</label><pre class="sum" id="c_sum"></pre>
-<div class="agree"><label><input type="checkbox" id="c_ok"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br><span class="hint">수집 항목: 이름, 연락처, 이메일, 문의 내용, 계산 내용. 목적: 대인 보험금 상담 및 회신. 보유 기간: 상담 종료 후 1년. 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</span></span></label></div>
+<div class="agree"><label><input type="checkbox" id="c_ok"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br><span class="hint">수집 항목: 이름, 연락처, 이메일, 문의 내용, 계산기에 입력한 내용(피해자 성명·생년월일·성별·사고일·상해와 장해 내용·치료비·직업과 소득 등)과 계산 결과. 목적: 대인 보험금 상담 및 회신. 보유 기간: 상담 종료 후 1년. 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</span></span></label></div>
 <div class="btns"><button class="btn main" type="submit" id="c_send">신청하기</button><button class="btn" type="button" id="c_cancel">닫기</button></div>
 <div class="cmsg" id="c_res" aria-live="polite"></div>
 </form>
@@ -333,7 +333,7 @@ $('h_use').addEventListener('click',()=>{const r=hCalc();if(!r)return;periods=r;
 $('h_reset').addEventListener('click',()=>{periods=null;pRows=null;$('rate').readOnly=false;$('rateInfo').textContent='장해가 2개 이상이거나 한시장해가 섞여 있으면 [장해 병산 도우미]를 쓰세요.';calc()});
 $('h_close').addEventListener('click',()=>{$('h_box').hidden=true});
 
-let summaryText='',WM=0,RET=null;const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+let summaryText='',WM=0,RET=null,RES=null;const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 function needMark(){const vis=e=>e.offsetParent!==null;let miss=[];
  ['birth','acc','loss','inc','fault','rate','offDays'].forEach(id=>{const e=$(id);if(!e)return;let need=vis(e)&&String(e.value).trim()==='';
   if(id==='offDays')need=need&&$('itype').value!=='day';
@@ -371,6 +371,7 @@ function setBlock(f,a,house,day){
   return {html:`<div class="setb"><ol>${S.map(x=>'<li>'+x+'</li>').join('')}</ol><p>${note}</p></div>`,txt:S.map((x,i)=>(i+1)+') '+x).join('\n')+'\n'+note};
 }
 function calc(){
+  RES=null;summaryText='';
   const o=$('out'),b=d($('birth').value),a=d($('acc').value),f=Math.min(100,num($('fault').value))/100,day=$('itype').value!=='real',house=$('itype').value==='house';
   {const g=+$('grade').value,lim=g<=2?60:g<=4?30:g===5?15:0;$('cLim').textContent=lim?'(제'+g+'급: 간병비 최대 '+lim+'일)':'(제'+g+'급: 간병비 해당 없음)';
    const kidAge=(b&&a)?age(b,a):99,showKid=kidAge<7;$('kidBox').hidden=!showKid;$('kidBox').style.display=showKid?'flex':'none';if(!showKid)$('kid7').checked=false;}
@@ -454,6 +455,7 @@ function calc(){
   <ul class="steps">${L.map(x=>`<li><span>${x[0]}</span><b>${won(x[1])}</b></li>`).join('')}<li class="tot">합계<b>${won(total)}</b></li><li>과실상계(${Math.round(f*100)}%)<b>−${won(total-after0)}</b></li>${after>after0?`<li>최저 보장(과실 공제 후 금액이 적극손해+간병비+식대 ${won(act)}원에 못 미쳐 그 금액을 인정)<b>+${won(after-after0)}</b></li>`:''}<li class="tot">과실상계 후 추정 보험금<b>${won(after)}</b></li></ul>
   ${paid?`<p class="hint">이 중 직불치료비 ${won(paid)}원은 보험회사가 병원에 이미 지급한 돈입니다. 과실 공제 후 금액에서 이를 빼면 실제로 받으실 금액은 약 <b>${won(Math.max(0,after-paid))}원</b>입니다.</p>`:''}
   ${note?`<p class="hint">${note}</p>`:''}`;
+  RES={L,total,f,after0,after,act,paid,head,SB,note};
   summaryText=SB.txt+'\n\n'+`[${head}] 생년월일 ${$('birth').value} / 사고일 ${$('acc').value}${tab!=='inj'?' / '+$('lossLbl').textContent+' '+$('loss').value:''}\n소득: ${house?'가사종사자(일용임금)':day?'무직 등(일용임금)':$('inc').value+'원'} / 과실 ${Math.round(f*100)}%\n`+L.map(x=>x[0]+' '+won(x[1])+'원').join('\n')+`\n공제 후 ${won(after)}원`;
 }
 document.querySelectorAll('input,select').forEach(e=>{if(!e.closest('#c_form')&&!e.closest('#h_box'))e.addEventListener('input',calc)});
@@ -461,14 +463,30 @@ document.querySelectorAll('input,select').forEach(e=>{if(!e.closest('#c_form')&&
 $('itype').addEventListener('input',()=>{const w=wage(d($('acc').value)||new Date());$('dayInfo').textContent=$('itype').value!=='real'?`일용임금: 하루 ${won(w.day)}원, 월 ${won(w.mon)}원 (${w.date} 기준 공표값)`:''});
 
 /* 상담 신청 */
+function buildReport(){
+  const v=id=>String($(id).value||'').trim(),sel=id=>$(id).options[$(id).selectedIndex].text,b=d(v('birth')),a=d(v('acc')),l=d(v('loss'));
+  const dth=tab==='dth',treat=dth&&$('dtype').value==='treat',S=[],add=(k,arr)=>{const x=arr.filter(Boolean);if(x.length)S.push([k,x])};
+  const head=tab==='inj'?'부상':tab==='dis'?'후유장해(부상 포함)':'사망';
+  add('[1] 신청인',['이름 '+(v('c_name')||'-'),'연락처 '+(v('c_tel')||'-'),v('c_mail')&&'이메일 '+v('c_mail'),v('c_msg')&&'문의 내용: '+v('c_msg')]);
+  add('[2] 사고·피해자',['계산 탭: '+head,v('v_name')&&'피해자 '+v('v_name'),'생년월일 '+(v('birth')||'(미입력)')+(b&&a?' (사고일 당시 '+ym(b,a)+')':''),'성별 '+sel('sex'),'사고일 '+(v('acc')||'(미입력)'),'사고 유형 '+sel('v_type'),'과실 '+(v('fault')!==''?v('fault')+'%':'(미입력)')]);
+  if(!dth||treat){const g=$('grade').value;add('[3] 부상',['상해등급 제'+g+'급'+(treat?'(치료 중 사망)':'')+(bInfo?' (제'+bInfo.gs.join('급·제')+'급 병급)':''),v('v_part')&&'주상해 부위 '+v('v_part'),'입원 '+(v('inDays')||'0')+'일',!dth&&('통원 '+(v('outDays')||'0')+'일'),(v('offDays')?'휴업 '+v('offDays')+'일':'휴업일수 (미입력)'),!dth&&num(v('meals'))&&'식대 '+v('meals')+'끼',$('kid7').checked&&'7세 미만 자녀 간병(부모 사망 또는 1~5급) 해당',$('ihs').checked&&'간호·간병통합서비스 보험사 부담',msum(v('tx0'))&&'직불치료비 '+won(msum(v('tx0')))+'원',!dth&&msum(v('tx1'))&&'향후치료비(외과) '+won(msum(v('tx1')))+'원',!dth&&msum(v('tx2'))&&'향후치료비(금속제거비 등) '+won(msum(v('tx2')))+'원',!dth&&msum(v('tx3'))&&'향후치료비(성형) '+won(msum(v('tx3')))+'원',!dth&&num(v('tCnt'))&&'치아 '+sel('tKind').split(' (')[0]+' '+v('tCnt')+'개'+($('tKind').value==='crown'?', 단가 '+v('tUnit')+'원':', 임플란트 지급액 '+(v('iUnit')||'(미입력)')+'원')])}
+  if(tab==='dis')add('[4] 후유장해',['진단일 '+(v('loss')||'(미입력)')+(b&&l?' (당시 '+ym(b,l)+')':''),'노동능력상실률 '+(periods||num(v('rate'))?rateTxt():'(미입력 또는 0%)'),v('lifeY')&&'기대여명 '+v('lifeY')+'년',$('nurse').checked&&'가정간호 대상(간호 '+sel('nurseN')+')']);
+  if(dth)add('[4] 사망',['사망 형태 '+sel('dtype'),treat?'사망진단일 '+(v('loss')||'(미입력)')+(b&&l?' (당시 '+ym(b,l)+')':''):'현장 사망(사고일 = 사망일)']);
+  const it=$('itype').value;add('[5] 소득',[v('v_job')&&'직업 '+v('v_job'),'소득 기준 '+sel('itype'),it==='real'&&$('v_ik').value,it==='real'&&('월평균 소득 '+(v('inc')?v('inc')+'원':'(미입력)')),it==='real'&&$('v_ik').value==='급여소득자'&&tab!=='inj'&&v('ret')&&'정년일 '+v('ret')]);
+  if(RES){add('[6] 산정 결과',[...RES.L.map(x=>x[0]+': '+won(x[1])+'원'),'합계 '+won(RES.total)+'원','과실상계('+Math.round(RES.f*100)+'%) −'+won(RES.total-RES.after0)+'원',RES.after>RES.after0&&'최저 보장 +'+won(RES.after-RES.after0)+'원','과실상계 후 추정 보험금 '+won(RES.after)+'원',RES.paid&&'(직불치료비 '+won(RES.paid)+'원 제외 시 약 '+won(Math.max(0,RES.after-RES.paid))+'원)']);
+    S.push(['[6-1] 설정 내용',RES.SB.txt.split('\n')])}
+  const miss=needMark(),chk=[...miss.map(m=>m+' 비어 있음')];if(!RES)chk.push(b&&l&&tab!=='inj'&&age(b,l)<19?'19세 미만 - 개별 판단 필요(계산 안 함)':'빈칸 때문에 계산이 끝나지 않았습니다');if(RES&&RES.note)chk.push('참고: '+RES.note.trim());
+  add('[7] 확인할 점',chk.length?chk:['없음']);
+  return {txt:S.map(s=>s[0]+'\n'+s[1].map(x=>'- '+x).join('\n')).join('\n\n'),fields:Object.fromEntries(S.map(s=>[s[0],s[1].join(' / ')]))};
+}
 const MAIL='sago1472@hanmail.net';
-$('c_open').addEventListener('click',()=>{$('c_sum').textContent=summaryText;$('consult').hidden=false;$('consult').scrollIntoView({behavior:'smooth'})});
+$('c_open').addEventListener('click',()=>{$('c_sum').textContent=buildReport().txt;$('consult').hidden=false;$('consult').scrollIntoView({behavior:'smooth'})});
 $('c_cancel').addEventListener('click',()=>{$('consult').hidden=true});
 $('c_form').addEventListener('submit',async e=>{
   e.preventDefault();const r=$('c_res');
   if(!$('c_name').value.trim()||!$('c_tel').value.trim()){r.textContent='이름과 연락처를 넣어 주세요.';return}
   if(!$('c_ok').checked){r.textContent='개인정보 수집·이용 동의에 체크해 주세요.';return}
-  const data={_cc:'a01035085984@gmail.com',_subject:'[대인 보험금 계산기] 상담 신청 - '+$('c_name').value,_template:'box',_captcha:'false',이름:$('c_name').value,연락처:$('c_tel').value,이메일:$('c_mail').value,문의내용:$('c_msg').value,계산내용:$('c_sum').textContent,개인정보동의:'동의함'};
+  const R=buildReport();$('c_sum').textContent=R.txt;const data=Object.assign({_cc:'a01035085984@gmail.com',_subject:'[대인 보험금 계산기] 상담 신청 - '+$('c_name').value,_template:'table',_captcha:'false'},R.fields,{개인정보동의:'동의함'});
   if($('c_mail').value)data._replyto=$('c_mail').value;
   $('c_send').disabled=true;r.textContent='보내는 중입니다. 1분쯤 걸릴 수 있으니 창을 닫지 말고 기다려 주세요.';
   try{const res=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await res.json();if(!res.ok||String(j.success)!=='true')throw 0;r.textContent='신청이 접수되었습니다. 확인 후 연락드리겠습니다.';$('c_form').reset()}
